@@ -440,6 +440,24 @@ dialog.pagesDialog,dialog.newDialog{width:min(650px,95vw);max-height:94dvh}
 .setupSteps li{padding:0 0 9px 2px}
 .originText{display:block;user-select:all;overflow-wrap:anywhere;border-radius:6px;background:var(--bg);padding:9px;margin-top:6px;font-size:.85rem}
 
+.pageStepper{display:flex;align-items:center;flex:none;border:1px solid var(--line);border-radius:10px}
+.pageStepper button{min-width:29px;padding:0;height:34px}
+.pageStepper .icon{width:16px}
+#pageListButton{border:none}
+#context [data-act=bigger]{font-weight:700;color:var(--green);background:var(--lite);font-size:16px}
+.formatBox{padding:6px 9px 9px;display:grid;gap:10px}
+.formatBox label,.formatBox .tone{display:flex;align-items:center;justify-content:space-between;gap:7px;font-size:13px;font-weight:700}
+.formatBox select{border:1px solid var(--line);border-radius:7px;background:white;color:var(--ink);padding:6px;width:157px;font-size:14px}
+.formatBox input[type=range]{width:100%;accent-color:var(--green);margin:0}
+.formatBox input[type=color]{border:none;background:none;padding:0;width:32px;height:29px;cursor:pointer}
+.formatBox .chips{display:flex;align-items:center;justify-content:space-between}
+.formatBox .chips button{min-width:24px;width:24px;height:24px;border-radius:50%;padding:0;border:1px solid #0001}
+.formatBox button[aria-pressed=true]{outline:2px solid var(--green);outline-offset:2px}
+.formatBox .tone button{font-size:12px;color:var(--green);height:25px;padding:0 4px}
+@media(max-width:950px){.pagesLabel{display:none}#docMenu{min-width:0;overflow:hidden}}
+@media(max-width:540px){.pageStepper button{min-width:25px}#pageNum{font-size:12px}#context button{min-width:0;width:calc((100vw - 62px)/9);max-width:34px;padding:0}#docMenu span{max-width:17vw}}
+@media(max-width:380px){header #history button{width:24px;min-width:24px} .pageStepper button{min-width:22px}}
+
 </style>
 </head>
 <body>
@@ -448,7 +466,7 @@ dialog.pagesDialog,dialog.newDialog{width:min(650px,95vw);max-height:94dvh}
   <b class="divider branddiv"></b>
   <button class="libraryBtn" data-act="library" aria-label="Library" data-tip="Map library"><i data-icon="library"></i><span>Library</span></button>
   <button id="docMenu" data-act="organize" aria-label="Organize current file" data-tip="File name, folder and tags"><span id="title">Active Reading</span><i data-icon="chev"></i></button>
-  <button id="pageListButton" data-act="pages" aria-label="Pages" data-tip="Pages"><i data-icon="pages"></i><span class="pagesLabel">Pages</span><span id="pageNum">1 / 1</span></button>
+  <div class="pageStepper"><button id="prevPg" aria-label="Previous page" data-act="prevPg" data-tip="Previous page   Page Up"><i data-icon="prevPg"></i></button>  <button id="pageListButton" data-act="pages" aria-label="Pages" data-tip="Pages"><i data-icon="pages"></i><span class="pagesLabel">Pages</span><span id="pageNum">1 / 1</span></button><button id="nextPg" aria-label="Next page" data-act="nextPg" data-tip="Next page   Page Down"><i data-icon="nextPg"></i></button></div>
   <span id="saved" title="Saved in this browser" role="status"><i data-icon="check"></i><span>Saved</span></span>
   <div class="spacer"></div>
   <div class="group" id="history">
@@ -501,7 +519,7 @@ dialog.pagesDialog,dialog.newDialog{width:min(650px,95vw);max-height:94dvh}
 const $ = s=>document.querySelector(s), $$ = s=>[...document.querySelectorAll(s)];
 const esc = v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ic={
- library:'M4 4v16M8 4v16M13 5l4-1 4 15-4 1z',
+ prevPg:'M15 5l-7 7 7 7',nextPg:'M9 5l7 7-7 7', library:'M4 4v16M8 4v16M13 5l4-1 4 15-4 1z',
  pages:'M8 2h12v16H8zM4 6v16h12M11 7h6m-6 4h4',
  tag:'M3 3h9l10 10-9 9L3 12zM8 8h.1',
  search:'M16 16l5 5M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0',
@@ -598,7 +616,10 @@ const palette=[ink,green,blue,violet,coral,orange,gold,teal];
 const cycle=[blue,green,orange,gold,violet,coral,teal];
 const stage=$('#stage'),sheet=$('#paper'),svg=$('#drawing');
 const painter=document.createElement('canvas').getContext('2d');
-const measure=(t,s,b=false)=>{painter.font=`${b?700:400} ${s}px Leafscript, Manrope, sans-serif`;return painter.measureText(t).width};
+const family=n=>n?.face==='serif'?'Lora, Georgia, serif':n?.face==='sans'?'Manrope, Arial, sans-serif':'Leafscript, Manrope, sans-serif';
+const leading=n=>n.spacing??(n.face?1.18:1);
+const typeScale=n=>n.face ? .78 : 1;
+const measure=(t,s,b=false,n)=>{painter.font=`${b||n?.face==='serif'?700:400} ${s}px ${family(n)}`;return painter.measureText(t).width};
 let map,selected=null,tool='select',color=ink,weight=3,zoom=1,scale=1,pan={x:0,y:0},W=1188,H=840,origin={x:0,y:0};
 let boxes={},review=false,revealed=new Set(),edit=null,from=null,stamp='star',drag=null,activePopup='',lastPicked=ink;
 const get=id=>map.nodes.find(n=>n.id===id)||map.items.find(n=>n.id===id);
@@ -639,14 +660,14 @@ function sample(){
  });
  m.fixed=true;return m;
 }
-function wrap(text,max,size,bold=false){
+function wrap(text,max,size,bold=false,n){
  const lines=[];
  for(const para of text.split('\n')){
   let line='';
   for(const word of para.trim().split(/\s+/)){
-   if(line && measure(line+' '+word,size,bold)>max){lines.push(line);line=''}
-   if(measure(word,size,bold)>max){
-    for(const ch of word){if(line && measure(line+ch,size,bold)>max){lines.push(line);line=''}line+=ch}
+   if(line && measure(line+' '+word,size,bold,n)>max){lines.push(line);line=''}
+   if(measure(word,size,bold,n)>max){
+    for(const ch of word){if(line && measure(line+ch,size,bold,n)>max){lines.push(line);line=''}line+=ch}
    }else line+=(line?' ':'')+word;
   }
   lines.push(line);
@@ -654,11 +675,11 @@ function wrap(text,max,size,bold=false){
  return lines;
 }
 function central(n){
- let fs=map.portrait?48:53, max=map.portrait?171:202;
- let lines=wrap(n.label,max,fs,true);
- while(fs>13&&lines.length>3){fs-=2;lines=wrap(n.label,max,fs,true)}
- const rx=Math.max(map.portrait?87:109,Math.max(...lines.map(l=>measure(l,fs,true)))*.57+21);
- const ry=Math.max(53,lines.length*fs*.494+23);
+ let fs=(map.portrait?48:53)*(n.font||1)*typeScale(n), max=map.portrait?171:202;
+ let lines=wrap(n.label,max,fs,true,n);
+ while(fs>13&&lines.length>3){fs-=2;lines=wrap(n.label,max,fs,true,n)}
+ const rx=Math.max(map.portrait?87:109,Math.max(...lines.map(l=>measure(l,fs,true,n)))*.57+21);
+ const ry=Math.max(53,((lines.length-1)*leading(n)+1)*fs*.5+23);
  return {rx,ry,fs,lines}
 }
 // Assign each leaf a row. Give a parent the space occupied by its descendants.
@@ -690,7 +711,7 @@ function arrange(m,reset=false){
    if(list.length===2&&units===2)mid=cy+(mid-cy)*1.85;
    if(list.length===3&&units===3)mid=cy+(mid-cy)*1.54;
    if(maxDepth===1){
-    dx=Math.min(availX, start+Math.max(m.portrait?149:196,measure(n.label,36,true)+70)+Math.abs(mid-cy)*.12);
+    dx=Math.min(availX, start+Math.max(m.portrait?149:196,measure(n.label,36*typeScale(n),true,n)+70)+Math.abs(mid-cy)*.12);
    }else if(level===maxDepth){dx-=Math.min(28,space*.09)*((n.id.charCodeAt(1)||0)%4)/3}
    if(level===1&&maxDepth===2){
     const length=n.label.length,child=Math.max(1,...kidsHere.map(k=>k.label.length));
@@ -721,7 +742,7 @@ function slot(n,parent){
    for(const fork of ancestry)fork.x=r.x+(fork.x-r.x)*factor
   }
  }
- const base=main?310:Math.min(228,Math.max(144,measure(n.label,27)+51));
+ const base=main?310:Math.min(228,Math.max(144,measure(n.label,27*typeScale(n),false,n)+51));
  for(const side of [dir,-dir]){
   if(!main&&side!==dir&&Math.abs(parent.x-(side===1?0:W))>105)continue;
   for(let step=0;step<19;step++){
@@ -789,8 +810,8 @@ function curve(a,n,level){
  return [start,c1,c2,end]
 }
 function tint(s,f=.8){return '#'+[1,3,5].map(i=>Math.round(parseInt(s.slice(i,i+2),16)*f).toString(16).padStart(2,'0')).join('')}
-function txt(x,y,label,sz,bold=false,fill=ink,attrs=''){
- return `<text x="${x}" y="${y}" font-family="Leafscript, Manrope, sans-serif" font-weight="${bold?700:400}" font-size="${sz}" fill="${fill}" text-anchor="middle" ${attrs}>${esc(label)}</text>`
+function txt(x,y,label,sz,bold=false,fill=ink,attrs='',n){
+ return `<text x="${x}" y="${y}" font-family="${family(n)}" font-weight="${bold?700:400}" font-size="${sz}" fill="${fill}" text-anchor="middle" ${attrs}>${esc(label)}</text>`
 }
 function handle(id,inner,label=''){
  return `<g data-id="${id}" aria-label="${esc(label)}">${inner}</g>`
@@ -807,12 +828,12 @@ function mainIdea(n){
  <path d="M-91 -42C-124 -8 -122 42 -64 66M-75 65C-11 89 82 80 108 30M-75 -59C-24 -87 67 -76 96 -42" fill="none" stroke="${sw}" stroke-width="1.35" stroke-linecap="round"/>
  ${sel&&!review?'<ellipse cx="0" cy="0" rx="123" ry="84" fill="none" stroke="#397861" stroke-width="2" stroke-dasharray="6 6"/>':''}</g>`;
  lines.forEach((l,i)=>{
-  const y0=(i-(lines.length-1)/2)*fs*.89+fs*.32;
-  const w=measure(l,fs,true)/2+5;
+  const y0=(i-(lines.length-1)/2)*fs*leading(n)+fs*.32;
+  const w=measure(l,fs,true,n)/2+5;
   if(n.mark&&i===lines.length-1){
-   s+=`<g transform="translate(0 ${y0-3}) scale(${w/94} ${fs/54})"><path d="M-95 -10Q-53 -16 93 -12L89 -7 96 -4 91 7Q24 3 -93 8L-89 3 -96 0Z" fill="#ffe595"/><path d="M-85 10Q13 6 84 9" stroke="#f1bc46" stroke-width="2" fill="none"/></g>`
+   s+=`<g transform="translate(0 ${y0-3}) scale(${w/94} ${fs/54})"><path d="M-95 -10Q-53 -16 93 -12L89 -7 96 -4 91 7Q24 3 -93 8L-89 3 -96 0Z" fill="${n.marker||'#ffe595'}"/><path d="M-85 10Q13 6 84 9" stroke="${n.marker||'#f1bc46'}" stroke-width="2" fill="none"/></g>`
   }
-  s+=txt(0,y0,l,fs,true,sw)
+  s+=txt(0,y0,l,fs,true,n.textInk||sw,'',n)
  });
  if(n.art)s+=sticker(n.art,0,-ry-23,Math.min(rx*.94,103),1);
  return handle('r',s+'</g>',n.label)
@@ -820,10 +841,10 @@ function mainIdea(n){
 function branch(n,a,level,hidden=false,clean=false){
  if(nodeStyle(map))return sketchBranch(n,a,level,hidden,clean);
  const fine=map.template==='ink';
- const main=level===1,sw=n.color,cc=main?tint(sw,.8):ink;
+ const main=level===1,sw=n.color,cc=n.textInk||(main?tint(sw,.8):ink);
  const width=(fine?(main?3.7:2.2):(main?15:level===2?4.3:3.2))*(n.weight||3)/3;
  const label=hidden?'•••':n.label.trim().replace(/\s+/g,' ')||'…';
- const fs=(main?38:level===2?28.5:25)*(n.font||1),tw=penWidth(label,main)*fs;
+ const fs=(main?38:level===2?28.5:25)*(n.font||1)*typeScale(n),tw=penWidth(label,main,n)*fs;
  let p=curve(a,n,level);
  const dir=p[3].x>=p[0].x?1:-1;
  const long=!hidden&&(n.textSide||tw>dist(p[0],p[3])*(main?.69:.84)||Math.abs(p[0].x-p[3].x)<52||label.length>22);
@@ -843,8 +864,8 @@ function branch(n,a,level,hidden=false,clean=false){
   s+=curvedPhrase(n,p,ar,main,level,label,dir,width,hidden?sw:cc,hidden)
  }else{
   boxes[n.id]={x:cx,y:cy,w:Math.max(tw,30),h:fs+Math.abs(Math.sin(angle)*tw),tip:n,side:dir};
-  if(n.mark&&!hidden)s+=`<path d="${d}" transform="translate(0 -11)" stroke="#ffe176" opacity=".58" stroke-width="17" stroke-linecap="round" fill="none" stroke-dasharray="${tw+2} 10000" stroke-dashoffset="-${len*at-tw/2}"/>`;
-  s+=`<text font-size="${fs}" fill="${hidden?sw:cc}" stroke="${cc}" stroke-width="${main?.1:.28}" font-family="Leafscript, Manrope, sans-serif" font-weight="${main?700:400}" dy="-${offset}" text-anchor="middle"><textPath href="#b${n.id}" startOffset="${round((dir>0?at:1-at)*100)}%">${esc(label)}</textPath></text>`;
+  if(n.mark&&!hidden)s+=`<path d="${d}" transform="translate(${Math.sin(angle)*(offset+fs*.21)} ${-Math.cos(angle)*(offset+fs*.21)})" stroke="${n.marker||'#ffe176'}" opacity=".58" stroke-width="${fs*.47}" stroke-linecap="round" fill="none" stroke-dasharray="${tw+2} 10000" stroke-dashoffset="-${len*at-tw/2}"/>`;
+  s+=`<text font-size="${fs}" fill="${hidden?sw:cc}" stroke="${cc}" stroke-width="${main?.1:.28}" font-family="${family(n)}" font-weight="${main?700:400}" dy="-${offset}" text-anchor="middle"><textPath href="#b${n.id}" startOffset="${round((dir>0?at:1-at)*100)}%">${esc(label)}</textPath></text>`;
   for(let i=-.5;i<=.5;i+=.22)labelStrips.push({x:cx+i*tw*Math.cos(angle),y:cy+i*tw*Math.sin(angle),r:fs*.39});
  }
  if(n.art&&!hidden&&n.artPos){
@@ -893,17 +914,21 @@ function item(o){
   const d='M'+xy(start)+'Q'+xy(ctl)+' '+xy(end);
   s=`<path d="${d}" stroke="${sel?o.color:'transparent'}" opacity=".16" fill="none" stroke-width="20"/><path d="${d}" stroke="${o.color}" stroke-width="${o.weight}" fill="none" stroke-linecap="round" stroke-dasharray="5 8"/><path d="M-14 -6 0 0 -14 6" transform="translate(${xy(end)}) rotate(${ang})" fill="none" stroke="${o.color}" stroke-width="${o.weight}" stroke-linecap="round" stroke-linejoin="round"/>`;
   if(o.label){
-   let w=measure(o.label,24)+16;
-   s+=`<rect x="${b.x-w/2}" y="${b.y-15}" width="${w}" height="30" rx="9" fill="#fffefa"/>`+txt(b.x,b.y+7,o.label,24,true,o.color);
+   let w=measure(o.label,24*typeScale(o),true,o)+16;
+   s+=`<rect x="${b.x-w/2}" y="${b.y-15}" width="${w}" height="30" rx="9" fill="${o.mark?o.marker||'#ffe176':'#fffefa'}"/>`+txt(b.x,b.y+7,o.label,24*typeScale(o),true,o.textInk||o.color,'',o);
    b.w=w
   }
  }else{
-  const sticky=o.type==='sticky',fs=o.size||26,lines=wrap(o.label,sticky?187:323,fs);
-  const h=lines.length*fs*1.1+(sticky?32:0),w=sticky?218:Math.max(...lines.map(l=>measure(l,fs)))+6;
+  const sticky=o.type==='sticky',fs=(o.size||26)*typeScale(o),lines=wrap(o.label,sticky?187:323,fs,false,o);
+  const h=lines.length*fs*leading(o)+(sticky?32:0),w=sticky?218:Math.max(...lines.map(l=>measure(l,fs,false,o)))+6;
   b={x:o.x,y:o.y,w,h};
   s=hit(o.x,o.y,w,h);
   if(sticky)s+=`<g transform="translate(${o.x-w/2} ${o.y-h/2})"><path d="M0 0 218 -2 218 ${h-16} 201 ${h} 1 ${h+2}Z" fill="#fff0ac" stroke="#e5cf79" stroke-width="1"/><path d="M201 ${h}v-16h17Z" fill="#e4c864"/></g>`;
-  lines.forEach((l,i)=>s+=txt(o.x,o.y+(i-(lines.length-1)/2)*fs*1.1+fs*.32,l,fs,false,o.color,'stroke="'+o.color+'" stroke-width=".3"'))
+  lines.forEach((l,i)=>{
+   const y=o.y+(i-(lines.length-1)/2)*fs*leading(o)+fs*.32;
+   if(o.mark)s+='<g transform="translate('+o.x+' '+y+')">'+markerLine(measure(l,fs,false,o),-fs*.18,fs,o.marker||'#ffe176')+'</g>';
+   s+=txt(o.x,y,l,fs,false,o.textInk||o.color,'',o)
+  })
  }
  boxes[o.id]=b;
  return handle(o.id,s+(sel&&o.type!=='link'?selection(b):''),o.label||o.name||o.type)
@@ -966,22 +991,22 @@ function passageExample(){
 'use strict';
 // Fit whole phrases first. Balance adjacent lines to avoid orphaning one word.
 const penWidthCache=new Map();
-function penWidth(text,bold){
- const key=(bold?'b':'r')+text;
+function penWidth(text,bold,n){
+ const key=family(n)+(bold?'b':'r')+text;
  if(penWidthCache.has(key))return penWidthCache.get(key);
- const w=measure(text,100,bold)/100;
+ const w=measure(text,100,bold,n)/100;
  if(penWidthCache.size>7000)penWidthCache.clear();
  penWidthCache.set(key,w);return w
 }
-function phraseLines(label,available,fs,bold){
+function phraseLines(label,available,fs,bold,n){
  const lines=[],limit=available/fs;
  let current='';
  for(const word of label.split(/\s+/)){
   let trial=current?current+' '+word:word;
-  if(current&&penWidth(trial,bold)>limit){lines.push(current);current=''}
-  if(penWidth(word,bold)<=limit)current+=(current?' ':'')+word;
+  if(current&&penWidth(trial,bold,n)>limit){lines.push(current);current=''}
+  if(penWidth(word,bold,n)<=limit)current+=(current?' ':'')+word;
   else for(const ch of word){
-   if(current&&penWidth(current+ch,bold)>limit){lines.push(current);current=''}
+   if(current&&penWidth(current+ch,bold,n)>limit){lines.push(current);current=''}
    current+=ch
   }
  }
@@ -990,8 +1015,8 @@ function phraseLines(label,available,fs,bold){
   let left=lines[i-1].split(' ');
   while(left.length>1){
    const l=left.slice(0,-1).join(' '),r=left.at(-1)+' '+lines[i];
-   const gap=penWidth(lines[i-1],bold)-penWidth(lines[i],bold);
-   if(penWidth(r,bold)>limit||gap<=Math.abs(penWidth(l,bold)-penWidth(r,bold)))break;
+   const gap=penWidth(lines[i-1],bold,n)-penWidth(lines[i],bold,n);
+   if(penWidth(r,bold,n)>limit||gap<=Math.abs(penWidth(l,bold,n)-penWidth(r,bold,n)))break;
    lines[i-1]=l;lines[i]=r;left.pop()
   }
  }
@@ -1015,32 +1040,32 @@ function outsideHub(ar,main){
  return ar.len*Math.min(.65,i/60)
 }
 function curvedPhrase(n,p,ar,main,level,label,dir,width,cc,hidden,cap=99){
- const size=(main?34:level===2?26:23)*(n.font||1);
+ const size=(main?34:level===2?26:23)*(n.font||1)*typeScale(n);
  const margin=Math.min(11,ar.len*.045),start=outsideHub(ar,main)+margin+(!main&&kids(n.parent).length>1?Math.min(ar.len*.12,27):0);
  const usable=Math.max(3,ar.len-start-margin);
- const target=clamp(Math.ceil(Math.sqrt(penWidth(label,main)*size/usable)*1.37),1,6);
- let fs=Math.min(cap,size,(main?29:25)*(n.font||1));
+ const target=clamp(Math.ceil(Math.sqrt(penWidth(label,main,n)*size/usable)*1.37),1,6);
+ let fs=Math.min(cap,size,(main?29:25)*(n.font||1)*typeScale(n));
  const fitLimit=Math.min(145,Math.max(main?81:60,usable*.4,Math.sqrt(label.length)*8));
  let lines,avail=usable*.94;
  for(;;){
-  lines=phraseLines(label,avail,fs,main);
+  lines=phraseLines(label,avail,fs,main,n);
   if((lines.length<=target&&lines.length*fs<=fitLimit)||fs<=12)break;
   fs=Math.max(12,fs-1)
  }
  // A very short user-drawn line can still carry text on its tangent.
  let extension=0;
  if(lines.length*fs>Math.max(140,fitLimit*1.5)||usable<39){
-  const minLen=clamp(Math.sqrt(penWidth(label,main)*fs*28),78,360);
+  const minLen=clamp(Math.sqrt(penWidth(label,main,n)*fs*28),78,360);
   extension=Math.max(0,minLen-usable);avail=Math.max(avail,minLen*.94);
-  lines=phraseLines(label,avail,fs,main)
+  lines=phraseLines(label,avail,fs,main,n)
  }
  const forward=dir>0?p:[...p].reverse();
  const left=forward[0],right=forward[3],length=dist(left,right)||1;
  const ux=(right.x-left.x)/length||0,uy=(right.y-left.y)/length||0;
  const normal=pt(uy,-ux);
- const measureLine=t=>penWidth(t,main)*fs;
+ const measureLine=t=>penWidth(t,main,n)*fs;
  const widths=lines.map(measureLine),maxW=Math.max(...widths);
- const spacing=fs*1.12,base=fs*.315+Math.min(6,width*.32)+1.6;
+ const spacing=fs*leading(n),base=fs*.315+Math.min(6,width*.32)+1.6;
  const r=root(),hub=central(r);
  const candidates=[];
  const art=map.nodes.filter(o=>o.art&&o.artPos).map(o=>({x:o.x+o.artPos[0],y:o.y+o.artPos[1],r:o.artPos[2]*.46}));
@@ -1104,9 +1129,9 @@ function curvedPhrase(n,p,ar,main,level,label,dir,width,cc,hidden,cap=99){
   const id='s'+n.id+'_'+i,d=path(points);
   s+=`<path id="${id}" d="${d}" stroke="transparent" stroke-width="${fs*.7}" fill="none" pointer-events="stroke"/>`;
   if(n.mark&&!hidden){
-   s+=`<path d="${d}" transform="translate(${normal.x*fs*.2} ${normal.y*fs*.2})" stroke="#ffe176" stroke-width="${fs*.47}" fill="none" opacity=".62" stroke-dasharray="${widths[i]+3} 15000" stroke-dashoffset="-${Math.max(0,cx-widths[i]*.5-1)}"/>`
+   s+=`<path d="${d}" transform="translate(${normal.x*fs*.2} ${normal.y*fs*.2})" stroke="${n.marker||'#ffe176'}" stroke-width="${fs*.47}" fill="none" opacity=".62" stroke-dasharray="${widths[i]+3} 15000" stroke-dashoffset="-${Math.max(0,cx-widths[i]*.5-1)}"/>`
   }
-  s+=`<text font-size="${fs}" fill="${cc}" stroke="${cc}" stroke-width="${main?.06:.21}" font-family="Leafscript, Manrope, sans-serif" font-weight="${main?700:400}" text-anchor="middle"><textPath href="#${id}" startOffset="${round(cx)}">${esc(line)}</textPath></text>`;
+  s+=`<text font-size="${fs}" fill="${cc}" stroke="${cc}" stroke-width="${main?.06:.21}" font-family="${family(n)}" font-weight="${main?700:400}" text-anchor="middle"><textPath href="#${id}" startOffset="${round(cx)}">${esc(line)}</textPath></text>`;
  });
  return s
 }
@@ -1271,9 +1296,9 @@ function sketchCenter(n){
  let out=`<g transform="translate(${x} ${y}) rotate(${map.template==='ink'?-4:-1})">`;
  out+=framePath(map.template==='ink'?'note':'cloud',rx,ry,n.color,2.75);
  lines.forEach((l,i)=>{
-  const yy=(i-(lines.length-1)/2)*fs*.92;
-  if(n.mark)out+=markerLine(measure(l,fs,true),yy+fs*.125,fs,map.template==='study'?'#ffac82':'#ffe28b');
-  out+=txt(0,yy+fs*.29,l,fs,true,n.color)
+  const yy=(i-(lines.length-1)/2)*fs*leading(n);
+  if(n.mark)out+=markerLine(measure(l,fs,true,n),yy+fs*.125,fs,n.marker||(map.template==='study'?'#ffac82':'#ffe28b'));
+  out+=txt(0,yy+fs*.29,l,fs,true,n.textInk||n.color,'',n)
  });
  if(n.art)out+=sticker(n.art,0,-ry-23,Math.min(rx*.94,103),1);
  out+='</g>';
@@ -1289,10 +1314,10 @@ function sketchBox(n,level,words){
  const main=level===1,framed=main&&map.template!=='cloud';
  const padding=framed?(map.template==='study'?20:13):5;
  const maxWidth=map.portrait?(main?110:120):(main?151:170);
- let size=(main?34:27)*(n.font||1)*(map.portrait?.91:1);
- let lines=wrap(words,maxWidth,size,main);
- while(lines.length*size>(main?86:76)&&size>13){size--;lines=wrap(words,maxWidth,size,main)}
- const w=Math.max(34,...lines.map(t=>measure(t,size,main)))+2*padding,h=lines.length*size*1.05+(framed?24:5);
+ let size=(main?34:27)*(n.font||1)*typeScale(n)*(map.portrait?.91:1);
+ let lines=wrap(words,maxWidth,size,main,n);
+ while(lines.length*size>(main?86:76)&&size>13){size--;lines=wrap(words,maxWidth,size,main,n)}
+ const w=Math.max(34,...lines.map(t=>measure(t,size,main,n)))+2*padding,h=lines.length*size*leading(n)+(framed?24:5);
  const x=clamp(n.x,w/2+10,W-w/2-10),y=clamp(n.y,h/2+10,H-h/2-10);
  const side=Math.sign(n.x-get(n.parent).x)||1;
  return {x,y,w,h,lines,size,framed,tip:pt(x+side*(w/2+5),y),side}
@@ -1316,9 +1341,9 @@ function sketchBranch(n,a,level,hidden,clean){
  if(framed)out+=framePath(study?'cloud':'frame',w/2,h/2,stroke,2.65);
  const textColor=map.template==='arrows'&&stroke===redInk?studyInk:stroke;
  lines.forEach((t,i)=>{
-  const yy=(i-(lines.length-1)/2)*size*1.05;
-  if(!hidden&&(n.mark||study&&main&&n.mark!==false))out+=markerLine(measure(t,size,main),yy+size*.12,size,study&&main?'#ffcd91':'#ffe08b');
-  out+=txt(0,yy+size*.29,t,size,main,textColor)
+  const yy=(i-(lines.length-1)/2)*size*leading(n);
+  if(!hidden&&(n.mark||study&&main&&n.mark!==false))out+=markerLine(measure(t,size,main,n),yy+size*.12,size,n.marker||(study&&main?'#ffcd91':'#ffe08b'));
+  out+=txt(0,yy+size*.29,t,size,main,n.textInk||textColor,'',n)
  });
  out+='</g>';
  if(sel)out+=selection(b);
@@ -1391,6 +1416,8 @@ function title(){
  document.title=book.title+(book.pages.length>1?' · '+map.title:'')+' · Mindleaf';
  historyButtons();
  $('#pageNum').textContent=(book.pages.indexOf(map)+1)+' / '+book.pages.length;
+ $('#prevPg').disabled=book.pages.indexOf(map)<=0;
+ $('#nextPg').disabled=book.pages.indexOf(map)>=book.pages.length-1;
  $('#pageListButton').dataset.tip=`Pages   ·   ${map.title}`;
  $('#pageBtn span').textContent='A4 '+(map.portrait?'Portrait':'Landscape');
  $('#pageBtn i:first-child').innerHTML=icon(map.portrait?'portrait':'sheet');
@@ -1492,13 +1519,14 @@ function positionUI(){
  const half=(Math.abs(Math.cos(radians()))*b.h+Math.abs(Math.sin(radians()))*b.w)*scale/2;
  p.y-=half+((isBranch&&n.art&&n.id==='r')?55*scale:0);
  if(p.x<0||p.x>stage.clientWidth||p.y>stage.clientHeight||p.y<-50)return;
- let s='';
+ let s=''; 
+ if(!['pen','sticker'].includes(n.type))s+='<button data-act="format" data-tip="Text style and colors" aria-label="Text style and colors" style="font-weight:700">Aa</button>';
  if(n.type!=='pen'&&n.type!=='sticker')s+=button('edit','pen','Edit   F2');
  if(isBranch){
   s+=button('child','branch','Add child   Tab');
   if(n.parent)s+=button('sibling','plus','Add sibling   Enter');
   s+=button('note','note',n.note?'Edit note':'Add note')+button('highlight','mark',n.mark?'Remove highlight':'Highlight',n.mark?'class="active"':'');
-  if(kids(n.id).length&&n.parent)s+=button('fold',n.fold?'plus':'fold',n.fold?'Expand':'Collapse');
+  s+='<button data-act="bigger" data-tip="Larger lettering" aria-label="Larger lettering">A+</button>';
   s+=button('extra','more','More');
  }else if(n.type==='link')s+=button('reverse','move','Reverse connection');
  else if(n.type!=='pen')s+=button('shrink','minus','Smaller')+button('grow','plus','Larger')+button('duplicateItem','copy','Duplicate');
@@ -1527,6 +1555,7 @@ function controls(){
  }
  $('#tools').hidden=review;$('#colors').hidden=review;
  $('#pageBtn').hidden=review;
+ $('.pageStepper').inert=review;
  for(const a of ['new','export','library','organize','pages'])$$('[data-act="'+a+'"]').forEach(el=>el.disabled=review);
  $('[data-act="recall"]').classList.toggle('active',review);
  $('[data-act="recall"] span').textContent=review?'Exit recall':'Recall';
@@ -1567,7 +1596,7 @@ function begin(id,before=null){
  selected=id;tool='select';from=null;
  if(n.type==='sticky'){noteDialog(n,true,before);return}
  edit={id,before:before||snapshot(),isNew:!!before};
- label.value=before?'':n.label||'';
+ label.value=before?'':n.label||'';label.style.fontFamily=family(n);label.style.lineHeight=leading(n);label.style.color=n.textInk||ink;
  label.maxLength=n.id==='r'?86:n.type==='link'?45:n.type==='text'?180:sentenceLimit;
  label.placeholder=n.id==='r'?'Central idea':n.type==='link'?'How are these related?':'Type an idea';
  label.style.color=n.color===gold?'#865407':n.color;
@@ -1796,7 +1825,7 @@ stage.addEventListener('wheel',e=>{
 },{passive:false});
 window.addEventListener('resize',()=>{closePopup();position()});
 document.addEventListener('keydown',e=>{
- if(e.isComposing||modal.open||e.target.matches('#rotationRange,#includeRotation')){if(e.key==='Escape')closePopup();return}
+ if(e.isComposing||modal.open||e.target.matches('.formatBox input,.formatBox select,#rotationRange,#includeRotation')){if(e.key==='Escape')closePopup();return}
  const key=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
  if(edit){
   if(key==='escape'){e.preventDefault();finish(false)}
@@ -1943,10 +1972,48 @@ function switchPage(portrait){
   if(!map.fixed)arrange(map)
  });fit()
 }
+function formatMenu(el,n){
+ const tones=(key,title,colors)=>`<div class="tone"><span>${title}</span><button data-reset="${key}">${key==='marker'?'No highlight':'Automatic'}</button></div>
+ <div class="chips">${colors.split(' ').map(c=>`<button data-tone="${key}" data-color="#${c}" aria-label="${title} #${c}" style="background:#${c}"></button>`).join('')}
+ <input type="color" aria-label="Custom ${title.toLowerCase()}" data-custom="${key}" value="${n[key]||'#'+colors.split(' ')[0]}"></div>`;
+ pop(el,`<div class="formatBox">
+ <label>Font<select id="faceChoice" aria-label="Font"><option value="">Handwriting</option><option value="serif">Lora · Serif</option><option value="sans">Manrope · Sans</option></select></label>
+ ${n.type==='link'?'':'<label for="leading">Line spacing<output id="leadingValue"></output></label><input id="leading" type="range" min="90" max="160" step="1">'}
+ ${tones('textInk','Text color','27332e 1b7959 2765a9 8844ab b92f56 c7551b 876027')}
+ ${tones('marker','Highlight','ffe176 ffae81 ff95b3 d3aeff 91cbff 81e5cf c5ec81')}
+ </div>`,297);
+ const box=popup.querySelector('.formatBox'),face=box.querySelector('select'),range=box.querySelector('#leading');
+ function sync(){
+  face.value=n.face||'';
+  if(range){range.value=Math.round(leading(n)*100);box.querySelector('output').textContent=range.value+'%'}
+  for(const b of box.querySelectorAll('[data-tone]'))b.setAttribute('aria-pressed',String((b.dataset.tone!=='marker'||n.mark)&&n[b.dataset.tone]===b.dataset.color));
+  for(const c of box.querySelectorAll('[data-custom]'))if(n[c.dataset.custom])c.value=n[c.dataset.custom]
+ }
+ function apply(key,value){
+  if(get(selected)!==n)return;
+  change(()=>{
+   if(value==null)delete n[key];else n[key]=value;
+   if(key==='marker')n.mark=!!value;
+  });sync()
+ }
+ face.onchange=()=>apply('face',face.value||null);
+ if(range){
+  range.oninput=()=>{box.querySelector('output').textContent=range.value+'%'};
+  range.onchange=()=>apply('spacing',+range.value/100)
+ }
+ for(const c of box.querySelectorAll('[data-custom]'))c.onchange=()=>apply(c.dataset.custom,c.value);
+ box.onclick=e=>{
+  const d=e.target.dataset;
+  if(d.tone)apply(d.tone,d.color);
+  if(d.reset)apply(d.reset,null)
+ };
+ sync()
+}
+
 function extraMenu(el,n){
  pop(el,row('linkFrom','connect','Connect to…')+(n.parent?row('reattach','move','Move under…'):'')+
  row('art','sticker',n.art?'Change doodle':'Add doodle')+(n.art?row('noart','eraser','Remove doodle'):'')+
- (n.parent?row('bigger','plus','Larger lettering')+row('smaller','minus','Smaller lettering')+(nodeStyle(map)?'':row('flipText','move',boxes[n.id]?.textSide===-1?'Text above branch':'Text below branch')+(n.textSide?row('autoText','clean','Auto text position'):'')):'')+
+ (kids(n.id).length&&n.parent?row('fold',n.fold?'plus':'fold',n.fold?'Expand':'Collapse'):'')+row('smaller','minus','Smaller lettering')+(n.parent?(nodeStyle(map)?'':row('flipText','move',boxes[n.id]?.textSide===-1?'Text above branch':'Text below branch')+(n.textSide?row('autoText','clean','Auto text position'):'')):'')+
  '<hr>'+row('arrange','clean','Arrange branches'))
 }
 function stampsMenu(el,attach=false){
@@ -1959,6 +2026,7 @@ document.addEventListener('click',e=>{
  if(el.tagName==='BUTTON'&&e.detail>0)el.blur();
  hideTip();
  if(activePopup===a){closePopup();return}
+ if(a==='format'){formatMenu(el,n);return}
  if(el.hasAttribute('data-toolbtn')){
   closePopup();
   if(a==='sticker'){stampsMenu(el);return}
@@ -1988,6 +2056,10 @@ document.addEventListener('click',e=>{
   case 'commit':finish();break;
   case 'new':newDialog();break;
   case 'pages':pagesDialog();break;
+  case 'prevPg':case 'nextPg':{
+   const page=book.pages[book.pages.indexOf(map)+(a==='prevPg'?-1:1)];
+   if(page)goPage(page.id);break
+  }
   case 'organize':organizeFile(book,false);break;
   case 'pdfAll':exportMap('pdfAll');break;
   case 'library':library();break;
@@ -2869,6 +2941,9 @@ function validate(data){
  for(const n of [...m.nodes,...m.items]){
   ok(typeof n.id==='string'&&/^[a-zA-Z0-9_-]{1,60}$/.test(n.id)&&!ids.has(n.id)&&!['__proto__','constructor','prototype'].includes(n.id));ids.add(n.id);
   ok(n.color==null||hasColor(n.color));ok(n.weight==null||num(n.weight,.5,12));
+  ok(n.face==null||['serif','sans'].includes(n.face));
+  ok(n.spacing==null||num(n.spacing,.9,1.6));
+  ok(n.textInk==null||hasColor(n.textInk));ok(n.marker==null||hasColor(n.marker));
   ok(n.size==null||num(n.size,5,300));ok(n.label==null||checkText(n.label,sentenceLimit));ok(n.note==null||checkText(n.note,8000));
  }
  const nodes=new Map(m.nodes.map(n=>[n.id,n]));
@@ -2897,7 +2972,7 @@ $('#file').addEventListener('change',async e=>{
  }catch{snack('Could not read this file. Choose a Mindleaf editable copy (.json).',5500)}
 });
 readMaps();openMap(book);loadDestination();
-Promise.allSettled([document.fonts.load('400 30px Leafscript'),document.fonts.load('700 36px Leafscript'),document.fonts.load('700 15px Manrope')]).then(()=>{penWidthCache.clear();if(!edit)render()});
+Promise.allSettled([document.fonts.load('400 30px Leafscript'),document.fonts.load('700 36px Leafscript'),document.fonts.load('700 15px Manrope'),document.fonts.load('400 20px Manrope'),document.fonts.load('700 20px Lora')]).then(()=>{penWidthCache.clear();if(!edit)render()});
 
 </script>
 <!-- Bundled fonts. Leafscript adds Vietnamese accents to Caveat.
