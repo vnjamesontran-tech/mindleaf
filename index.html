@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#f3f4ef">
 <title>Mindleaf · Reading maps</title>
 <meta name="description" content="An A4 mind map editor for readers. Sketch an argument in branches, connect ideas, and practice recalling them.">
@@ -142,11 +143,6 @@ dialog .options{display:flex;gap:6px;border-radius:10px;padding:4px;background:#
 .actions{display:flex;gap:9px;justify-content:flex-end;margin-top:21px;flex-wrap:wrap}
 .actions button{padding:0 14px;height:40px}
 .small{font-size:.84rem;color:var(--muted);line-height:1.5}
-.lib{display:flex;align-items:center;gap:4px;padding:4px 0;border-bottom:1px solid var(--line)}
-.lib .item{flex:1}
-.lib .item span{display:grid;gap:3px}
-.lib .item small{margin:0;font-size:.8rem}
-.lib .item .icon{width:24px;height:24px;color:var(--green)}
 .helpRow{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.9rem;margin-top:10px}
 .helpRow kbd{font:inherit;font-size:.83rem;white-space:nowrap;background:var(--bg);border-radius:6px;border:1px solid #e0e5df;padding:2px 7px}
 @media(min-width:1700px){:root{--pad:32px;--footer:90px;--header:76px}}
@@ -234,13 +230,225 @@ dialog .options{display:flex;gap:6px;border-radius:10px;padding:4px;background:#
 #backupMessage{color:var(--green);overflow-wrap:anywhere}
 @media(max-width:1024px){#saved.backupIssue::after{content:'!'}}
 
+/* File and page navigation */
+.libraryBtn,#pageListButton {padding:0 10px;gap:7px;color:var(--green)}
+.libraryBtn{background:#edf4ee}
+.libraryBtn .icon,#pageListButton .icon{width:18px}
+#pageListButton{font-size:.875rem;border-color:var(--line);flex-shrink:0}
+#pageNum{font-size:.85rem;font-variant-numeric:tabular-nums}
+#docMenu{gap:4px}
+#docMenu span{max-width:19vw}
+#saved.warn{display:flex}
+#saved.warn span{display:inline}
+dialog{overscroll-behavior:contain}
+dialog select{font-size:.9rem;appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' stroke='%23445b4c' stroke-width='1.7' stroke-linecap='round' fill='none'/%3E%3C/svg%3E") no-repeat right 10px center;border:1px solid #d6ded5;padding:0 30px 0 12px;border-radius:9px;height:42px;width:100%;min-width:0;cursor:pointer;text-overflow:ellipsis}
+dialog .formError{color:#aa3528;font-size:.9rem}
+dialog .icon{width:18px;height:18px}
+dialog summary{cursor:pointer;color:var(--green);font-size:.9rem;font-weight:700}
+dialog details{margin-top:15px}
+dialog :is(button,select):focus-visible{outline:2px solid #5c9279;outline-offset:1px}
+#inlineFolder{margin-top:9px}
+.otherActions{display:flex;gap:10px;justify-content:space-between;border-top:1px solid var(--line);padding-top:10px;margin-top:20px}
+.otherActions button,.deleteFolder{font-size:.875rem;padding:0 6px}
+.deleteFolder{margin-top:10px}
+.addTags{display:flex;gap:7px;align-items:center}
+.addTags button{padding:0 15px;height:43px}
+#tagsEditor:not(:empty){margin-bottom:9px}
+#suggestTags:not(:empty){margin-top:10px}
+#tagCount{margin-left:6px;color:#586c5f}
+.tagWrap{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.tagWrap button,#shelfSummary button{min-width:0;height:auto;border-radius:8px;font-weight:500;font-size:.84rem;line-height:1.35;text-align:left;padding:5px 9px;background:#edf3ed;color:#365940;max-width:100%;white-space:normal;overflow-wrap:anywhere;gap:5px}
+.tagWrap button:hover:enabled,.tagWrap button[aria-pressed=true],#shelfSummary button{color:white;background:var(--green)}
+.tagWrap .icon,#shelfSummary button .icon{height:14px;width:14px}
+#tagsEditor button{font-size:.91rem;font-weight:700}
+.pagePreview{width:100%;height:100%;pointer-events:none;display:block;overflow:hidden}
+dialog.shelf{width:min(1120px,96vw);height:min(810px,92dvh);max-height:94dvh;max-width:98vw;padding:0;overflow:hidden;border:0}
+.shelf #modalForm{display:grid;height:100%;grid-template-rows:78px 1fr 56px;grid-template-columns:1fr auto;min-width:0}
+.shelf .heading{grid-area:1/1/2/3;padding:0 22px 0 28px;margin:0;border-bottom:1px solid var(--line)}
+.shelf .heading h2{font-size:1.7rem}
+.shelf .libActions{grid-area:1/2/2/3;align-self:center;display:flex;margin-right:76px;gap:8px}
+.libActions button{padding:0 12px}
+.shelfBody{grid-area:2/1/3/3;display:grid;min-height:0;grid-template-columns:229px minmax(0,1fr);overflow:hidden}
+#folders{padding:20px 14px 28px;background:#f5f7f3;border-right:1px solid var(--line);overflow:auto;min-width:0}
+.folderRow{display:flex;align-items:center;border-radius:9px;min-height:39px;color:#405448}
+.folderRow.selected{background:#dfeee1;color:#19573c}
+.folderRow button,.addFolder{padding:0 10px;gap:9px;font-weight:500;min-width:0;justify-content:flex-start;flex:auto;font-size:.913rem}
+.folderRow button span,.mapMeta span,.pageDesc b{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis}
+.folderRow.selected button{font-weight:700}
+.folderRow button[data-lib=folder]{padding:0;width:29px;flex:none;justify-content:center}
+.folderRow button:hover:enabled,.addFolder:hover:enabled,.folderHeading button:hover:enabled{background:#31553b0d}
+.folderRow button small{font-weight:500;font-size:.80rem;color:#5d7162}
+.folderHeading{display:flex;align-items:center;justify-content:space-between;margin:19px 6px 6px 10px;color:#677569;font-size:.81rem;min-height:26px}
+.folderHeading button{min-width:28px;height:28px;color:var(--green)}
+.addFolder{color:var(--green)}
+#folders .tagWrap{margin:4px 10px}
+#folders .tagWrap button:not([aria-pressed=true]):not(:hover){background:white;border-color:#dce4d9}
+.shelfMain{display:flex;flex-direction:column;padding:22px 0 0;min-height:0;min-width:0;background:#fcfdfb}
+.shelfSearch,#shelfSummary{display:flex;align-items:center;gap:12px;margin:0 24px}
+.shelfSearch>div{flex:1;min-width:0;position:relative}
+.shelfSearch .icon{position:absolute;left:12px;top:12px;color:#6d7e70}
+.shelfSearch #findMap{padding:0 8px 0 38px;height:42px;background:white;font-size:.92rem}
+#shelfSort{width:143px;flex:none}
+#shelfSummary{margin:18px 25px 14px;flex-wrap:wrap;gap:7px}
+#shelfSummary h3{margin:0;font-size:1.1rem;line-height:1.4;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#shelfSummary span{margin-left:auto;color:#617365;font-size:.875rem}
+#mapList{display:grid;grid-auto-rows:max-content;gap:16px;align-content:start;grid-template-columns:repeat(auto-fill,minmax(min(225px,100%),1fr));padding:2px 24px 28px;overflow-y:auto;min-height:0;flex:1}
+.mapCard{overflow:hidden;border:1px solid #d9e0d8;border-radius:14px;display:flex;flex-direction:column;background:white;box-shadow:0 2px 6px #23372b06;position:relative;min-width:0}
+.mapCard:hover,.mapCard.opened{border-color:#81ab90;box-shadow:0 2px 9px #23372b0d}
+.openCard{flex:none;display:flex;flex-direction:column;gap:0;border:0;border-radius:0;height:auto;align-items:stretch}
+.openCard:hover:enabled{background:#f6faf6}
+.openCard:focus-visible{outline-offset:-3px}
+.mapPreview{display:block;aspect-ratio:1.62;position:relative;padding:11px 12px 6px;width:100%;background:white;border-bottom:1px solid #ecf0ea}
+.mapPreview svg{position:absolute;inset:11px 12px 6px 12px;width:calc(100% - 24px);height:calc(100% - 17px)}
+.mapHeading{display:block;font-weight:700;font-size:1rem;margin:12px 14px 5px;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.mapMeta{display:flex;gap:5px;align-items:center;font-size:.82rem;padding:0 14px 10px;color:#576d5f;font-weight:400}
+.mapMeta span{flex:0 1 auto}
+.mapMeta .icon{width:15px;height:15px}
+.openBadge{position:absolute;top:7px;right:8px;color:#22593f;background:#e5f2e8;font-size:.76rem;font-weight:700;padding:3px 8px;border-radius:8px;pointer-events:none}
+.mapCard .tagWrap{padding:0 13px 10px;gap:5px}
+.mapCard .tagWrap button{font-size:.8rem;padding:3px 7px}
+.cardFoot{display:flex;align-items:center;padding:4px 8px 4px 14px;justify-content:space-between;margin-top:auto;border-top:1px solid #edf0eb;gap:4px}
+.cardFoot time{font-size:.8rem;color:#647268}
+.cardFoot button,.shelfFooter button{font-size:.85rem;color:var(--green);padding:0 6px;gap:6px;height:34px}
+.cardFoot .icon{width:15px;height:15px}
+.noMatches{display:grid;justify-items:center;grid-column:1/-1;margin:9% 0 0;gap:15px;color:#42604c}
+.noMatches>.icon{width:45px;height:45px;color:#6b937b}
+.noMatches button{padding:0 12px}
+.shelfFooter{grid-area:3/1/4/3;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px 0 28px;color:#607565;font-size:.85rem}
+.shelfFooter span{display:flex;align-items:center;gap:6px}
+/* Page navigator and template gallery */
+dialog.pagesDialog,dialog.newDialog{width:min(650px,95vw);max-height:94dvh}
+.fileSubtitle{margin:-10px 0 16px;overflow-wrap:anywhere}
+#pageRows{max-height:46dvh;overflow:auto;padding-right:3px}
+.pageRow{display:flex;align-items:center;padding:6px 8px 6px 3px;border-radius:11px;gap:5px;border:1px solid transparent;margin:0 0 4px}
+.pageRow.current{background:#f0f7f0;border-color:#b6d2bc}
+.openPage{height:auto;flex:1;justify-content:flex-start;min-width:0;gap:10px}
+.openPage .thumb{display:block;flex:none;width:88px;height:62px;background:#fff;border-radius:5px;box-shadow:0 0 0 1px #dae4db}
+.pageNo{color:#637266;font-size:.85rem;min-width:28px}
+.pageDesc{display:grid;min-width:0;gap:5px;text-align:left;flex:1}
+.pageDesc small{font-size:.82rem;font-weight:400;color:#58685a;white-space:normal}
+.pageActions{display:flex;align-items:center}
+.pageActions button{min-width:33px;height:34px}
+.pageActions [data-page="down"] .icon{width:18px;height:18px}
+.pageNew{border-top:1px solid var(--line);margin-top:12px}
+.pageNew .row{gap:8px;flex-wrap:wrap}
+.pageNew button{padding:0 12px}
+.templateBar{display:flex;justify-content:space-between;align-items:center;margin:18px 0 10px;font-size:.91rem}
+.templateBar span{color:#637366;font-size:.83rem}
+.templateGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.templateCard{position:relative;border:1px solid #d8e0d7;display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 5px 8px;margin:0;cursor:pointer;border-radius:11px;overflow:hidden;font-size:.885rem}
+.templateCard:hover{border-color:#82a487}
+.templateCard:has(:checked){border-color:#236346;box-shadow:inset 0 0 0 1px #236346;color:#17472e;background:#f3f8f3}
+.templateCard:has(:focus-visible){outline:2px solid #6f9b7d;outline-offset:2px}
+.templateCard i{display:none;position:absolute;top:6px;right:6px;width:20px;height:20px;background:var(--green);color:#fff;border-radius:50%}
+.templateCard i .icon{width:14px;height:14px}
+.templateCard:has(:checked) i{display:grid;place-items:center}
+.templateCard input{position:absolute;opacity:0;width:1px;height:1px}
+.templatePic{display:block;width:100%;height:clamp(76px,12dvh,119px);background:white;border-radius:8px;overflow:hidden}
+.newFields{display:grid;grid-template-columns:1.05fr 1fr;gap:15px}
+.newFields>div{min-width:0}
+.newDialog .actions{margin-top:15px}
+@media(max-width:1220px){
+ #saved span,.pagesLabel{display:none}
+ #docMenu span{max-width:16vw}
+ header{gap:6px}
+}
+@media(max-width:1080px){
+ .brand span,.branddiv{display:none}
+ #docMenu span{max-width:21vw}
+ #mapList{gap:14px}
+}
+@media(max-width:950px){
+ header .labeled{padding:0 10px}
+ .libraryBtn span,#saved:not(.warn){display:none}
+ #docMenu span{max-width:18vw}
+ .shelfBody{grid-template-columns:192px minmax(0,1fr)}
+ .shelfSearch,#shelfSummary{margin-left:16px;margin-right:16px}
+ #mapList{padding:2px 16px 26px}
+}
+@media(max-width:810px){.histdiv{display:none}header #history button{min-width:33px}}
+@media(max-width:760px),(max-height:545px){
+ .libraryBtn span,.brand,.pagesLabel,#saved:not(.warn){display:none}
+ #pageListButton,.libraryBtn{padding:0 7px;gap:4px;height:35px}
+ #docMenu span{max-width:31vw}
+ #docMenu .chev{width:14px}
+}
+@media(max-width:700px){
+ dialog.shelf{width:100vw;max-width:100vw;margin:0;max-height:100dvh;height:100dvh;border-radius:0}
+ .shelf #modalForm{grid-template-rows:57px 1fr 44px}
+ .shelf .heading{padding:0 12px 0 16px}
+ .shelf .heading h2{font-size:1.36rem}
+ .shelf .libActions{margin-right:52px;gap:3px}
+ .libActions button{font-size:.85rem;height:35px;gap:5px;padding:0 8px}
+ .shelfBody{display:flex;flex-direction:column;overflow:hidden}
+ #folders{padding:10px 12px;overflow:auto;max-height:26dvh;flex:none;border:0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+ #folders .folderHeading{margin:0;min-height:0}
+ .folderHeading b,.folderHeading:has(button):has(+ .folderGroup .addFolder),#folders .tagWrap:has(.small){display:none}
+ .folderGroup{display:contents}
+ .folderRow{min-height:32px}
+ .folderRow button,.addFolder{height:33px;padding:0 7px;font-size:.85rem;gap:5px}
+ .folderRow span{max-width:150px}
+ #folders .tagWrap{margin:0;width:100%;flex-wrap:nowrap;overflow-x:auto}
+ #folders .tagWrap button{flex:none;max-width:180px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .shelfMain{padding-top:13px;flex:1}
+ .shelfSearch{gap:7px}
+ #shelfSort{width:119px;padding-left:9px;font-size:.83rem}
+ .shelfSearch #findMap{font-size:1rem}
+ #shelfSummary{margin:11px 16px}
+ .shelfFooter{padding:0 12px}
+ .shelfFooter span{font-size:.8rem}
+ #mapList{grid-template-columns:repeat(auto-fill,minmax(min(205px,100%),1fr))}
+ .mapPreview{aspect-ratio:2.05}
+}
+@media(max-width:550px){
+ .libActions button:not(.primary) .icon{display:none}
+ .libActions button{padding:0 6px}
+ .openPage .thumb{width:58px;height:43px}
+ .pageRow{display:grid;grid-template-columns:1fr;padding:6px}
+ .pageActions{justify-content:flex-end;gap:9px}
+ .pageActions button{min-width:36px;height:30px}
+ .pageNew button{font-size:.865rem;padding:0 8px}
+ .pageNew .row{gap:6px}
+ .templateGrid{grid-template-columns:repeat(2,1fr)}
+ .templatePic{height:75px}
+ .templateCard{font-size:.85rem}
+ .newFields{grid-template-columns:1fr;gap:0}
+ #pageListButton .icon{display:none}
+ #docMenu span{max-width:24vw}
+ header #history button{min-width:28px;width:28px}
+ #saved.warn span{display:none}
+}
+@media(max-width:385px){
+ .shelf .libActions{margin-right:42px}
+ .libActions button.primary .icon{display:none}
+ .libActions button{font-size:.80rem}
+ header{gap:2px}
+ #pageListButton{padding:0 4px}
+ .pageNew .row button{flex:auto}
+}
+
+
+.backupBtns{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:15px 0}
+.backupBody .backupBtns button{font-size:.875rem}
+#driveResults{max-height:204px;overflow:auto}
+#driveResults .item{font-size:.87rem;padding:8px 6px;height:auto}
+#driveResults small{display:block;margin-top:4px}
+#driveStatus{overflow-wrap:anywhere}
+#driveStatus:not(.formError),.driveAccount{color:var(--green)}
+.driveAccount{display:flex;gap:8px;align-items:center;font-weight:700;overflow-wrap:anywhere}
+.setupSteps{font-size:.9rem;line-height:1.5;padding-left:18px}
+.setupSteps li{padding:0 0 9px 2px}
+.originText{display:block;user-select:all;overflow-wrap:anywhere;border-radius:6px;background:var(--bg);padding:9px;margin-top:6px;font-size:.85rem}
+
 </style>
 </head>
 <body>
 <header>
-  <button class="brand" data-act="library" aria-label="Mindleaf, open my maps"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSI+CjxwYXRoIGZpbGw9IiMxYTYzNGEiIGQ9Ik0xOS41IDI1LjdDMTUuNiAxNC4yIDI1IDUuMiAzOCAzYy0uNiAxMS0yLjQgMjEuNi0xOC41IDIyLjdaIi8+CjxwYXRoIGZpbGw9IiM0Nzk1NjciIGQ9Ik0xNi44IDMxQzUuMSAzMS4zIDIgMjMuOCAyIDEzYzguOS4yIDE3LjkgNi44IDE0LjggMThaIi8+CjxwYXRoIHN0cm9rZT0iI2ZmZmZmYSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2Utd2lkdGg9IjEuNyIgZD0iTTE4IDI5YzEtNSA1LTExIDEyLTE3TTE3IDMyYy0xLTMuOS0zLTcuNS04LTEyIi8+CjxwYXRoIHN0cm9rZT0iIzE4NGMzYiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2Utd2lkdGg9IjIuNjUiIGQ9Ik0xNCAzN2MzLTQuMiAzLjgtMTAuNiA4LjQtMTYuNE0xNi42IDMybC0zLjQtNS42Ii8+CjxjaXJjbGUgY3g9IjEyIiBjeT0iNyIgcj0iMy41NSIgZmlsbD0iI2VkYWMzYSIvPjwvc3ZnPgo=" alt="" width="34" height="36"><span>Mindleaf</span></button>
+  <button class="brand" data-act="library" aria-label="Mindleaf, open library"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSI+CjxwYXRoIGZpbGw9IiMxYTYzNGEiIGQ9Ik0xOS41IDI1LjdDMTUuNiAxNC4yIDI1IDUuMiAzOCAzYy0uNiAxMS0yLjQgMjEuNi0xOC41IDIyLjdaIi8+CjxwYXRoIGZpbGw9IiM0Nzk1NjciIGQ9Ik0xNi44IDMxQzUuMSAzMS4zIDIgMjMuOCAyIDEzYzguOS4yIDE3LjkgNi44IDE0LjggMThaIi8+CjxwYXRoIHN0cm9rZT0iI2ZmZmZmYSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2Utd2lkdGg9IjEuNyIgZD0iTTE4IDI5YzEtNSA1LTExIDEyLTE3TTE3IDMyYy0xLTMuOS0zLTcuNS04LTEyIi8+CjxwYXRoIHN0cm9rZT0iIzE4NGMzYiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2Utd2lkdGg9IjIuNjUiIGQ9Ik0xNCAzN2MzLTQuMiAzLjgtMTAuNiA4LjQtMTYuNE0xNi42IDMybC0zLjQtNS42Ii8+CjxjaXJjbGUgY3g9IjEyIiBjeT0iNyIgcj0iMy41NSIgZmlsbD0iI2VkYWMzYSIvPjwvc3ZnPgo=" alt="" width="34" height="36"><span>Mindleaf</span></button>
   <b class="divider branddiv"></b>
-  <button id="docMenu" data-act="library" aria-label="My maps" data-tip="My maps"><i data-icon="folder"></i><span id="title">Active Reading</span><i data-icon="chev"></i></button>
+  <button class="libraryBtn" data-act="library" aria-label="Library" data-tip="Map library"><i data-icon="library"></i><span>Library</span></button>
+  <button id="docMenu" data-act="organize" aria-label="Organize current file" data-tip="File name, folder and tags"><span id="title">Active Reading</span><i data-icon="chev"></i></button>
+  <button id="pageListButton" data-act="pages" aria-label="Pages" data-tip="Pages"><i data-icon="pages"></i><span class="pagesLabel">Pages</span><span id="pageNum">1 / 1</span></button>
   <span id="saved" title="Saved in this browser" role="status"><i data-icon="check"></i><span>Saved</span></span>
   <div class="spacer"></div>
   <div class="group" id="history">
@@ -293,6 +501,13 @@ dialog .options{display:flex;gap:6px;border-radius:10px;padding:4px;background:#
 const $ = s=>document.querySelector(s), $$ = s=>[...document.querySelectorAll(s)];
 const esc = v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ic={
+ library:'M4 4v16M8 4v16M13 5l4-1 4 15-4 1z',
+ pages:'M8 2h12v16H8zM4 6v16h12M11 7h6m-6 4h4',
+ tag:'M3 3h9l10 10-9 9L3 12zM8 8h.1',
+ search:'M16 16l5 5M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0',
+ stack:'M3 7l9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4',
+ unfiled:'M2 14l4-10h12l4 10v6H2zM2 14h6l2 3h4l2-3h6',
+ up:'M6 15l6-6 6 6',
  cw:'M21 4v6h-6m5.5-.7A8.6 8.6 0 1 0 20 16',
  ccw:'M3 4v6h6m-5.5-.7A8.6 8.6 0 1 1 4 16',
  drive:'M8 4h8l6 11-4 6H6l-4-6L8 4Zm0 0 6 11h8M2 15h12m-8 6 6-10.8',
@@ -392,8 +607,8 @@ function subtree(id){let all=new Set([id]);for(const i of all)kids(i).forEach(n=
 function depth(n,m=map){let i=0;while(n?.parent){n=m.nodes.find(p=>p.id===n.parent);i++}return i}
 const dims=m=>m.portrait?[840,1188]:[1188,840];
 const root=()=>map.nodes[0];
-function newMap(label='Central idea',portrait=false,paper='dots'){
- let m={id:uid(),title:label,updated:Date.now(),portrait,paper,nodes:[],items:[]};
+function newMap(label='Central idea',portrait=false,paper='plain'){
+ let m={id:uid(),title:label,updated:Date.now(),portrait,paper,template:'blank',nodes:[],items:[]};
  let [w,h]=dims(m);
  m.nodes.push({id:'r',parent:null,x:w/2,y:h/2,label,color:ink,mark:true,art:'book'});
  return m
@@ -403,7 +618,7 @@ function node(m,parent,label,color){
  m.nodes.push(n);return n
 }
 function sample(){
- const m=newMap('Active Reading');
+ const m=newMap('Active Reading');m.template='reading';
  const groups=[
  ['Preview',green,'loupe','Scan headings','Notice key terms','Set a purpose'],
  ['Question',blue,'ask','What’s the claim?','Why does it matter?','What do I know?'],
@@ -448,6 +663,7 @@ function central(n){
 }
 // Assign each leaf a row. Give a parent the space occupied by its descendants.
 function arrange(m,reset=false){
+ if(nodeStyle(m))return arrangeNodes(m,reset);
  const [w,h]=dims(m),r=m.nodes[0],first=kids('r',m);
  if(reset){r.x=w/2;r.y=h/2;m.fixed=false}
  const counts=n=>Math.max(1,kids(n.id,m).reduce((a,c)=>a+counts(c),0));
@@ -581,11 +797,12 @@ function handle(id,inner,label=''){
 }
 const hit=(x,y,w,h)=>`<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" fill="transparent" pointer-events="all"/>`;
 function mainIdea(n){
+ if(sketchStyle(map))return sketchCenter(n);
  const {x,y}=n,{rx,ry,fs,lines}=central(n),sw=n.color||ink;
  boxes.r={x,y,w:rx*2,h:ry*2,tip:pt(x+rx,y),top:y-ry-(n.art?56:0)};
  const sel=selected==='r'||from==='r';
  let s=`<g transform="translate(${x} ${y}) rotate(-2)"><g transform="scale(${rx/115} ${ry/76})">
- <path d="M-111 -7C-103 -66 -35 -80 18 -75C93 -73 125 -37 114 17C105 66 39 80 -19 76C-76 73 -125 46 -111 -7Z" fill="#fffefa"/>
+ <path d="M-111 -7C-103 -66 -35 -80 18 -75C93 -73 125 -37 114 17C105 66 39 80 -19 76C-76 73 -125 46 -111 -7Z" fill="${map.paper==='dots'?'#fffefa':'#fff'}"/>
  <path d="M-114 0C-109 -56 -58 -78 8 -76C66 -75 116 -55 115 3C114 56 54 80 -11 77C-73 75 -116 45 -114 0Z" stroke="${sw}" stroke-width="2.7" fill="none"/>
  <path d="M-91 -42C-124 -8 -122 42 -64 66M-75 65C-11 89 82 80 108 30M-75 -59C-24 -87 67 -76 96 -42" fill="none" stroke="${sw}" stroke-width="1.35" stroke-linecap="round"/>
  ${sel&&!review?'<ellipse cx="0" cy="0" rx="123" ry="84" fill="none" stroke="#397861" stroke-width="2" stroke-dasharray="6 6"/>':''}</g>`;
@@ -601,8 +818,10 @@ function mainIdea(n){
  return handle('r',s+'</g>',n.label)
 }
 function branch(n,a,level,hidden=false,clean=false){
+ if(nodeStyle(map))return sketchBranch(n,a,level,hidden,clean);
+ const fine=map.template==='ink';
  const main=level===1,sw=n.color,cc=main?tint(sw,.8):ink;
- const width=(main?15:level===2?4.3:3.2)*(n.weight||3)/3;
+ const width=(fine?(main?3.7:2.2):(main?15:level===2?4.3:3.2))*(n.weight||3)/3;
  const label=hidden?'•••':n.label.trim().replace(/\s+/g,' ')||'…';
  const fs=(main?38:level===2?28.5:25)*(n.font||1),tw=penWidth(label,main)*fs;
  let p=curve(a,n,level);
@@ -613,7 +832,7 @@ function branch(n,a,level,hidden=false,clean=false){
  const d=path(p),flip=dir<0?path([...p].reverse()):d;
  let s=`<path d="${d}" stroke="transparent" stroke-width="27" fill="none" pointer-events="stroke"/>`;
  if(sel)s+=`<path d="${d}" stroke="${sw}" opacity=".16" stroke-width="${main?30:23}" fill="none" stroke-linecap="round"/>`;
- s+=`<path d="${ar.outline}" fill="${sw}" stroke="${sw}" stroke-width="${main?.9:1}" stroke-linejoin="round"/><path id="b${n.id}" d="${flip}" fill="none"/>`;
+ s+=`<path d="${ar.outline}" fill="${sw}" stroke="${sw}" stroke-width="${fine?.8:main?.9:1}" stroke-linejoin="round"/><path id="b${n.id}" d="${flip}" fill="none"/>`;
  const offset=main?10:6;
  const at=clamp(1-(tw*.5+Math.min(16,len*.065))/Math.max(len,1),.50,main?.715:.79);
  const mid=ar.at(at),m1=ar.at(at-.06),m2=ar.at(at+.06);
@@ -664,6 +883,7 @@ function item(o){
   const a=get(o.a),z=get(o.b);
   if(!a||!z||!boxes[a.id]||!boxes[z.id])return '';
   let start=a.id==='r'?pt(a.x+Math.sign(z.x-a.x)*central(a).rx,a.y):a,end=z.id==='r'?pt(z.x+Math.sign(a.x-z.x)*central(z).rx,z.y):z;
+  if(nodeStyle(map)){start=borderPoint(boxes[a.id],boxes[z.id]);end=borderPoint(boxes[z.id],boxes[a.id])}
   const l=dist(start,end)||1;
   const dx=(end.x-start.x)/l,dy=(end.y-start.y)/l;
   const v=o.bend??Math.min(100,l*.24);
@@ -688,26 +908,33 @@ function item(o){
  boxes[o.id]=b;
  return handle(o.id,s+(sel&&o.type!=='link'?selection(b):''),o.label||o.name||o.type)
 }
-function render(clean=false){
+function mapMarkup(clean=false){
  [W,H]=dims(map);boxes={};labelStrips=[];
- svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
  const dots=map.paper==='dots';
- let s=`<defs><pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse" x="11" y="11"><circle r=".95" cx="1" cy="1" fill="#dfdfd5"/></pattern></defs><rect width="100%" height="100%" fill="${clean?'#ffffff':'#fffefa'}"/>`;
+ let s=`<defs><pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse" x="11" y="11"><circle r=".95" cx="1" cy="1" fill="#dfdfd5"/></pattern></defs><rect width="100%" height="100%" fill="${clean||!dots?'#ffffff':'#fffefa'}"/>`;
  if(dots&&!clean)s+='<rect width="100%" height="100%" fill="url(#grid)"/>';
+ let drawings='',linesBehind='';
  function drawChildren(a,level){
   for(const n of kids(a.id)){
    const mask=review&&!revealed.has(n.id);
-   s+=branch(n,a,level,mask,clean);
+   const fragment=branch(n,a,level,mask,clean);
+   if(typeof fragment==='string')drawings+=fragment;
+   else{linesBehind+=fragment.line;drawings+=fragment.text}
    if(!mask&&(review||!n.fold))drawChildren(n,level+1)
   }
  }
  drawChildren(root(),1);
- s+=mainIdea(root());
+ s+=linesBehind+drawings+mainIdea(root());
  if(!review){
   for(const n of map.items.filter(o=>o.type==='link'))s+=item(n);
   for(const n of map.items.filter(o=>o.type!=='link'))s+=item(n)
  }
- svg.innerHTML=s;
+ return s
+}
+function render(clean=false){
+ const graphics=mapMarkup(clean);
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ svg.innerHTML=graphics;
  if(!clean)positionUI();
 }
 
@@ -969,6 +1196,160 @@ function exportPortrait(){const {h,w}=rotatedSize();return map.printTurn&&rotati
 </script>
 <script>
 'use strict';
+const templateNames={blank:'Blank',reading:'Reading guide',ink:'Ink branches',cloud:'Color cloud',arrows:'Red arrows',study:'Study notes'};
+const starts={
+ blank:[],
+ reading:['Main claim','Context','Reasoning','Evidence','Connections','Response'],
+ ink:[['Aim','Why','Who'],['Context','People','Place'],['Plan','What','When'],['Resources','Time','Tools'],['Actions','First step','Next step'],['Review','Learn','Adjust']],
+ cloud:[['Who?','People','Roles'],['What?','Topic','Details'],['When?','Before','After'],['Where?','Place','Setting'],['Why?','Cause','Purpose'],['How?','Means','Result']],
+ arrows:[['Observe','Who?','What?','When?'],['Interpret','Context','Meaning','Purpose'],['Connect','Related ideas','Contrast','Example'],['Respond','Believe','Practice','Share']],
+ study:[['Key ideas','Main claim','Key terms','Summary'],['Evidence','Examples','Reasons','Sources'],['Questions','Unclear points','Look up','Discuss'],['Recall','Explain','Apply','Review']]
+};
+const sketchStyle=p=>['ink','cloud','arrows','study'].includes(p.template);
+const nodeStyle=p=>['cloud','arrows','study'].includes(p.template);
+const studyInk='#2e302e',redInk='#c83b3c';
+function branchInk(p,parent,index){
+ const first=parent.id==='r';
+ if(p.template==='arrows')return first?studyInk:redInk;
+ if(['study','ink'].includes(p.template))return first?studyInk:parent.color;
+ if(p.template==='cloud'&&first)return ['#27669b','#44815d','#ad4d55','#715992','#276e70','#a56725'][index%6];
+ return first?cycle[index%cycle.length]:parent.color
+}
+function makePage(kind,topic,portrait=false,paper='plain',empty=false){
+ const p=newMap(topic,portrait,paper),r=p.nodes[0];p.template=kind;
+ if(sketchStyle(p)){delete r.art;r.mark=kind==='study';r.color=studyInk}
+ if(!empty)starts[kind].forEach((group,i)=>{
+  const [label,...leaves]=Array.isArray(group)?group:[group];
+  const b=node(p,r,label,branchInk(p,r,i));b.side=i%2?1:-1;
+  if(kind==='study')b.mark=true;
+  leaves.forEach((text,j)=>node(p,b,text,branchInk(p,b,j)))
+ });
+ arrange(p);return p
+}
+// Evenly distribute the children in each half of the sheet. Reserve room for writing at the edges.
+function arrangeNodes(p,reset){
+ const [w,h]=dims(p),r=p.nodes[0],first=kids('r',p);
+ if(reset){r.x=w/2;r.y=h/2;p.fixed=false}
+ const count=n=>Math.max(1,kids(n.id,p).reduce((s,k)=>s+count(k),0));
+ const levels=n=>1+Math.max(0,...kids(n.id,p).map(levels));
+ const totals=[0,0];
+ first.forEach(n=>{if(!n.side)n.side=totals[0]<=totals[1]?-1:1;totals[n.side===1?1:0]+=count(n)});
+ for(const side of [-1,1]){
+  const list=first.filter(n=>n.side===side);
+  if(!list.length)continue;
+  if(reset)list.sort((a,b)=>a.y-b.y);
+  const nRows=list.reduce((s,c)=>s+count(c),0)+.88*(list.length-1);
+  const gap=Math.min(p.portrait?159:114,(h-92)/nRows);
+  let line=r.y-(nRows-1)*gap/2;
+  const extent=side<0?r.x:w-r.x;
+  function place(n,level,depth){
+   const nKids=kids(n.id,p);
+   const mid=line+(count(n)-1)*gap/2;
+   if(!nKids.length)line+=gap;else nKids.forEach(k=>place(k,level+1,depth));
+   let dist=depth===1?extent*.59:extent*.46+((level-1)/(depth-1))*extent*(p.portrait?.36:.365);
+   if(level===1&&depth===2&&Math.abs(mid-r.y)>125)dist-=p.portrait?18:27;
+   n.x=clamp(r.x+side*dist,54,w-54);n.y=clamp(mid,50,h-50);
+   if(n.art)n.artPos=[-side*42,-62,55,side*7]
+  }
+  for(const n of list){place(n,1,levels(n));line+=.88*gap}
+ }
+}
+function framePath(shape,rx,ry,stroke,weight=2.6){
+ const base=shape==='cloud'
+ ?'M-97 -14 Q-112 -42 -75 -41 Q-61 -61 -30 -45 Q-9 -59 11 -44 Q39 -61 58 -43 Q96 -51 94 -24 Q116 -5 95 12 Q104 43 68 40 Q52 59 26 44 Q7 60 -15 44 Q-43 58 -60 41 Q-98 52 -94 22 Q-115 8 -97 -14Z'
+ :shape==='note'
+ ?'M-100 -43 Q-43 -53 91 -49 Q96 -9 101 45 Q31 45 -91 50 Q-90 15 -100 -43Z'
+ :'M-99 -48 Q-10 -51 99 -49 L100 49 Q-11 46 -100 50 L-99 -48Z';
+ return `<path d="${base}" transform="scale(${rx/100} ${ry/50})" fill="#fff" stroke="${stroke}" stroke-width="${weight}" stroke-linejoin="round" stroke-linecap="round"/>`
+}
+function markerLine(w,y,size,color){
+ return `<path d="M${-w/2-3} ${y-size*.27} q${w*.42} -3 ${w+8} -1 l-4 ${size*.47} q${-w*.63} 2 ${-w-6} 1z" fill="${color}" opacity=".81"/>`
+}
+function sketchCenter(n){
+ const {rx,ry,fs,lines}=central(n),{x,y}=n;
+ const b=boxes.r={x,y,w:rx*2,h:ry*2,tip:pt(x+rx,y),top:y-ry-(n.art?56:0)};
+ let out=`<g transform="translate(${x} ${y}) rotate(${map.template==='ink'?-4:-1})">`;
+ out+=framePath(map.template==='ink'?'note':'cloud',rx,ry,n.color,2.75);
+ lines.forEach((l,i)=>{
+  const yy=(i-(lines.length-1)/2)*fs*.92;
+  if(n.mark)out+=markerLine(measure(l,fs,true),yy+fs*.125,fs,map.template==='study'?'#ffac82':'#ffe28b');
+  out+=txt(0,yy+fs*.29,l,fs,true,n.color)
+ });
+ if(n.art)out+=sticker(n.art,0,-ry-23,Math.min(rx*.94,103),1);
+ out+='</g>';
+ if((selected==='r'||from==='r')&&!review)out+=selection(b);
+ return handle('r',out,n.label)
+}
+function borderPoint(b,target,extra=0){
+ const x=target.x-b.x,y=target.y-b.y;
+ const q=Math.max(.001,Math.abs(x)/(b.w/2+extra),Math.abs(y)/(b.h/2+extra));
+ return pt(b.x+x/q,b.y+y/q)
+}
+function sketchBox(n,level,words){
+ const main=level===1,framed=main&&map.template!=='cloud';
+ const padding=framed?(map.template==='study'?20:13):5;
+ const maxWidth=map.portrait?(main?110:120):(main?151:170);
+ let size=(main?34:27)*(n.font||1)*(map.portrait?.91:1);
+ let lines=wrap(words,maxWidth,size,main);
+ while(lines.length*size>(main?86:76)&&size>13){size--;lines=wrap(words,maxWidth,size,main)}
+ const w=Math.max(34,...lines.map(t=>measure(t,size,main)))+2*padding,h=lines.length*size*1.05+(framed?24:5);
+ const x=clamp(n.x,w/2+10,W-w/2-10),y=clamp(n.y,h/2+10,H-h/2-10);
+ const side=Math.sign(n.x-get(n.parent).x)||1;
+ return {x,y,w,h,lines,size,framed,tip:pt(x+side*(w/2+5),y),side}
+}
+function sketchBranch(n,a,level,hidden,clean){
+ const main=level===1,study=map.template==='study',cloud=map.template==='cloud';
+ const label=hidden?'•••':n.label||'…',b=boxes[n.id]=sketchBox(n,level,label);
+ const {x,y,w,h,lines,size,framed}=b;
+ const parent=boxes[a.id]||{...a,w:2*central(a).rx,h:2*central(a).ry};
+ const arrow=map.template==='arrows'||cloud&&main||study&&!main;
+ const start=borderPoint(parent,b,main||parent.framed?-9:1),end=borderPoint(b,parent,framed&&!arrow?-10:4);
+ const dx=end.x-start.x,dy=end.y-start.y,sign=Math.sign(dx)||1;
+ const sway=Math.abs(dy)<25?6*(b.side===1?1:-1):0;
+ const p=[start,pt(start.x+dx*.46,start.y+dy*.08+sway),pt(end.x-dx*.38,end.y-dy*.09+sway),end];
+ const d=path(p),aDir=Math.atan2(end.y-p[2].y,end.x-p[2].x)*180/Math.PI;
+ const sel=(selected===n.id||from===n.id)&&!review,stroke=n.color,sw=(main?3:2)*(n.weight||3)/3;
+ let out=`<path d="${d}" stroke="transparent" stroke-width="22" fill="none" pointer-events="stroke"/><path d="${d}" stroke="${stroke}" stroke-width="${sw}" fill="none" stroke-linecap="round"/>`;
+ if(arrow&&dist(start,end)>16)out+=`<path d="${cloud?'M-11 -6 L0 0 -11 6':'M-12 -5 L0 0 -12 5 -10 0Z'}" transform="translate(${xy(end)}) rotate(${aDir})" stroke="${stroke}" fill="${cloud?'none':stroke}" stroke-width="${Math.min(3,sw)}" stroke-linejoin="round" stroke-linecap="round"/>`;
+ const line=handle(n.id,out,'');
+ out=hit(x,y,w,h)+`<g transform="translate(${x} ${y})">`;
+ if(framed)out+=framePath(study?'cloud':'frame',w/2,h/2,stroke,2.65);
+ const textColor=map.template==='arrows'&&stroke===redInk?studyInk:stroke;
+ lines.forEach((t,i)=>{
+  const yy=(i-(lines.length-1)/2)*size*1.05;
+  if(!hidden&&(n.mark||study&&main&&n.mark!==false))out+=markerLine(measure(t,size,main),yy+size*.12,size,study&&main?'#ffcd91':'#ffe08b');
+  out+=txt(0,yy+size*.29,t,size,main,textColor)
+ });
+ out+='</g>';
+ if(sel)out+=selection(b);
+ if(!hidden&&n.art&&n.artPos){
+  const [dx,dy,size,rot]=n.artPos;
+  out+=sticker(n.art,clamp(x+dx,size/2,W-size/2),clamp(y+dy,size/2,H-size/2),size,rot)
+ }
+ if(!hidden&&!review&&(!clean&&n.note||n.fold)){
+  const cx=x+sign*w/2,cy=y-h/2;
+  out+=`<circle cx="${cx}" cy="${cy}" r="9" fill="${stroke}"/>`+txt(cx,cy+5,n.fold?'+':'i',18,true,'white')
+ }
+ return {line,text:handle(n.id,out,hidden?'Reveal idea':label)}
+}
+// Work on a page synchronously. Restore every editor reference before yielding to the browser.
+function withPage(p,draw){
+ const old={map,W,H,boxes,review,selected,from,labelStrips};
+ try{map=p;[W,H]=dims(p);review=false;selected=from=null;return draw()}
+ finally{({map,W,H,boxes,review,selected,from,labelStrips}=old)}
+}
+let previewNumber=0;
+function pagePreview(p){
+ return withPage(p,()=>{
+  const key='pv'+(++previewNumber)+'-';
+  const markup=mapMarkup(true).replace(/ (id="|href="#)/g,(_,prefix)=>' '+prefix+key);
+  return `<svg class="pagePreview" aria-hidden="true" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${markup}</svg>`
+ })
+}
+
+</script>
+<script>
+'use strict';
 const storageKey='mindleaf.v1.',recentKey='mindleaf.last';
 let maps=[],back=[],forward=[],snackTimer,sessionOnly=false,tipTimer;
 let inkChanged=false,pendingTap=null;
@@ -981,38 +1362,64 @@ function snack(s,d=2600){
  $('#snack').hidden=false;$('#snack').textContent=s;
  clearTimeout(snackTimer);snackTimer=setTimeout(()=>$('#snack').hidden=true,d)
 }
+// A file owns its ordered pages and metadata. The editor only holds the current page.
+let book,folders=[];
+const folderKey='mindleaf.folders',unsaved=new Set();
+function wrapFile(page){
+ page.template??=page.id==='reading-example'?'reading':'blank';
+ return {id:page.id,title:page.title,updated:page.updated,activePage:page.id,folderId:'',tags:[],pages:[page]}
+}
+const currentPage=f=>f.pages.find(p=>p.id===f.activePage)||f.pages[0];
 function readMaps(){
  try{
-  maps=Object.keys(localStorage).filter(k=>k.startsWith(storageKey)).map(k=>{
-   try{return JSON.parse(localStorage.getItem(k))}catch{return null}
-  }).filter(m=>m?.nodes?.[0]?.id==='r'&&Array.isArray(m.items)).sort((a,b)=>b.updated-a.updated);
-  map=maps.find(m=>m.id===localStorage.getItem(recentKey))||maps[0]
+  const stored=JSON.parse(localStorage.getItem(folderKey)||'[]');
+  if(Array.isArray(stored))folders=stored;
+  for(const k of Object.keys(localStorage).filter(k=>k.startsWith(storageKey))){
+   try{
+    let f=JSON.parse(localStorage.getItem(k));
+    if(f?.nodes?.[0]?.id==='r'&&Array.isArray(f.items))f=wrapFile(f);
+    if(f?.pages?.length&&f.id===k.slice(storageKey.length)&&f.pages.every(p=>p.nodes?.[0]?.id==='r'&&Array.isArray(p.items)))maps.push(f)
+   }catch{}
+  }
+  maps.sort((a,b)=>b.updated-a.updated);
+  book=maps.find(m=>m.id===localStorage.getItem(recentKey))||maps[0]
  }catch{sessionOnly=true}
- if(!map){map=sample();map.id='reading-example'}
+ if(!book){const initial=sample();initial.id='reading-example';book=wrapFile(initial)}
 }
 function title(){
- $('#title').textContent=map.title;
- document.title=map.title+' · Mindleaf';
+ $('#title').textContent=book.title;
+ document.title=book.title+(book.pages.length>1?' · '+map.title:'')+' · Mindleaf';
  historyButtons();
+ $('#pageNum').textContent=(book.pages.indexOf(map)+1)+' / '+book.pages.length;
+ $('#pageListButton').dataset.tip=`Pages   ·   ${map.title}`;
  $('#pageBtn span').textContent='A4 '+(map.portrait?'Portrait':'Landscape');
  $('#pageBtn i:first-child').innerHTML=icon(map.portrait?'portrait':'sheet');
 }
-function save(touch=true){
- if(touch)map.updated=Date.now();
- maps=[map,...maps.filter(m=>m.id!==map.id)];
- try{
-  localStorage.setItem(storageKey+map.id,JSON.stringify(map));localStorage.setItem(recentKey,map.id);
-  sessionOnly=false
- }catch{sessionOnly=true}
+function saveIndicator(){
+ sessionOnly=unsaved.size>0;
  $('#saved').innerHTML=icon(sessionOnly?'help':'check')+'<span>'+(sessionOnly?'Unsaved':'Saved')+'</span>';
  $('#saved').classList.toggle('warn',sessionOnly);
- if(sessionOnly)snack('Browser storage unavailable. Export an editable copy to keep your work.',6000);
+ if(sessionOnly){$('#saved').title='Unsaved changes. Download a library backup.';snack('Browser storage unavailable or full. Download all maps before leaving.',6000)}
+ else if(!linkedFile)$('#saved').title='Saved in this browser'
+}
+function persistFile(f){
+ try{localStorage.setItem(storageKey+f.id,JSON.stringify(f));unsaved.delete(f.id)}
+ catch{unsaved.add(f.id)}
+ saveIndicator()
+}
+function save(touch=true){
+ if(touch)book.updated=map.updated=Date.now();
+ book.activePage=map.id;
+ if(!maps.includes(book))maps.unshift(book);
+ persistFile(book);
+ try{localStorage.setItem(recentKey,book.id)}catch{}
  title();if(touch)queueBackup()
 }
 function snapshot(){return JSON.stringify(map)}
 function restore(old){
- map=JSON.parse(old);
- maps=maps.map(m=>m.id===map.id?map:m)
+ const prev=map,next=JSON.parse(old);
+ if(book.pages.length===1&&book.title===prev.title)book.title=next.title;
+ book.pages[book.pages.indexOf(prev)]=map=next;
 }
 function record(h){
  if(h!==snapshot()){back.push(h);if(back.length>60)back.shift();forward=[];save()}
@@ -1029,10 +1436,11 @@ function undo(reverse=false){
  if(map.portrait!==old)fit();
  render()
 }
-function openMap(m){
- map=m;back=[];forward=[];selected=null;from=null;edit=null;drag=null;
+function openMap(m,touch=false){
+ book=m.pages?m:wrapFile(m);
+ map=currentPage(book);pendingTap=null;back=[];forward=[];selected=null;from=null;edit=null;drag=null;
  editor.hidden=true;review=false;inkChanged=false;color=lastPicked=ink;weight=3;
- closePopup();if(modal.open)modal.close();mode('select');save(false);fit();render();
+ closePopup();if(modal.open)modal.close();mode('select');save(touch);fit();render();
 }
 function paperSpace(){
  const mobile=matchMedia('(max-width:760px),(max-height:545px)').matches;
@@ -1119,7 +1527,7 @@ function controls(){
  }
  $('#tools').hidden=review;$('#colors').hidden=review;
  $('#pageBtn').hidden=review;
- for(const a of ['new','export','library'])$$('[data-act="'+a+'"]').forEach(el=>el.disabled=review);
+ for(const a of ['new','export','library','organize','pages'])$$('[data-act="'+a+'"]').forEach(el=>el.disabled=review);
  $('[data-act="recall"]').classList.toggle('active',review);
  $('[data-act="recall"] span').textContent=review?'Exit recall':'Recall';
  const chosen=selected&&get(selected);
@@ -1175,7 +1583,10 @@ function finish(commit=true){
   render();controls();return
  }
  if(v||n.type==='link'){
-  if(id==='r'&&map.title===n.label)map.title=v;
+  if(id==='r'&&map.title===n.label){
+   if(book.pages.length===1&&book.title===map.title)book.title=v;
+   map.title=v
+  }
   n.label=v;
  }
  if(n.parent&&!map.fixed)arrange(map);
@@ -1190,7 +1601,7 @@ function add(parentId='r',sibling=false,endpoint=null){
  const old=snapshot();
  if(parent.fold)delete parent.fold;
  const list=kids(parent.id);
- const n=node(map,parent,'New idea',inkChanged?lastPicked:parent.id==='r'?cycle[list.length%cycle.length]:parent.color);
+ const n=node(map,parent,'New idea',inkChanged?lastPicked:branchInk(map,parent,list.length));
  if(weight!==3)n.weight=weight;
  if(sibling&&current.parent){
   map.nodes.pop();map.nodes.splice(map.nodes.indexOf(current)+1,0,n);
@@ -1228,7 +1639,7 @@ function moveSet(ids,dx,dy,base){
  let x0=W,y0=H,x1=0,y1=0;
  for(const n of base){
   if(!ids.has(n.id))continue;
-  let dx=n.id==='r'?central(n).rx:0,dy=n.id==='r'?central(n).ry:0;
+  let dx=n.id==='r'?central(n).rx:nodeStyle(map)&&!n.type?(boxes[n.id]?.w||0)/2:0,dy=n.id==='r'?central(n).ry:nodeStyle(map)&&!n.type?(boxes[n.id]?.h||0)/2:0;
   if(n.id==='r'&&n.art)y0=Math.min(y0,n.y-dy-70);
   for(const p of n.points||[n]){
    x0=Math.min(x0,p.x-dx);y0=Math.min(y0,p.y-dy);x1=Math.max(x1,p.x+dx);y1=Math.max(y1,p.y+dy);
@@ -1403,6 +1814,10 @@ document.addEventListener('keydown',e=>{
   if(['enter',' '].includes(key)&&e.target.tagName!=='BUTTON'){e.preventDefault();recall('next')}return
  }
  if(drag)return;
+ if(!mod&&(key==='pageup'||key==='pagedown')){
+  e.preventDefault();const p=book.pages[book.pages.indexOf(map)+(key==='pageup'?-1:1)];
+  if(p)goPage(p.id);return
+ }
  if(mod){
   if(key==='z'||key==='y'){e.preventDefault();undo(e.shiftKey||key==='y')}
   if(key==='s'){e.preventDefault();exportMap('json')}
@@ -1437,7 +1852,6 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('keyup',e=>{if(e.key===' ')spaceHeld=false});
 window.addEventListener('blur',()=>{spaceHeld=false;pendingTap=null});
 window.addEventListener('beforeunload',e=>{if(edit)finish();if(sessionOnly){e.preventDefault();e.returnValue=''}});
-
 
 </script>
 <script>
@@ -1476,6 +1890,7 @@ function row(action,ico,caption,keys='',isOn=false,more=''){
 }
 function showDialog(heading,body,submit,callback,cancel,danger=false){
  closePopup();hideTip();if(modal.open)modal.close();
+ modal.className='';modal.scrollTop=0;
  modal.innerHTML=`<form id="modalForm"><div class="heading"><h2 id="modalTitle">${esc(heading)}</h2><button type="button" data-act="cancel" aria-label="Close">${icon('close')}</button></div>${body}${submit?`<div class="actions"><button type="button" data-act="cancel" class="outline">Cancel</button><button type="submit" class="primary ${danger?'danger':''}">${submit}</button></div>`:''}</form>`;
  modal.oncancel=e=>{e.preventDefault();closeDialog()};
  modal.cancelFn=cancel;
@@ -1486,7 +1901,7 @@ function showDialog(heading,body,submit,callback,cancel,danger=false){
   if(modal.open)modal.close()
  };
  modal.showModal();const el=modal.querySelector('[autofocus]');
- if(el){el.focus();el.select()}
+ if(el){el.focus();el.select?.()}
 }
 function closeDialog(){const cb=modal.cancelFn;modal.close();if(cb)cb()}
 modal.addEventListener('click',e=>{
@@ -1494,67 +1909,6 @@ modal.addEventListener('click',e=>{
  const r=modal.getBoundingClientRect();
  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeDialog()
 });
-function library(){
- const list=maps.map(m=>`<div class="lib"><button type="button" class="item ${m.id===map.id?'active':''}" data-act="open" data-key="${m.id}">${icon('map')}<span><b>${esc(m.title)}</b><small>${m.nodes.length-1} ${m.nodes.length===2?'branch':'branches'} · ${new Date(m.updated).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}</small></span>${m.id===map.id?icon('check'):''}</button>${button('removeMap','trash','Delete map','type="button" data-key="'+m.id+'"')}</div>`).join('');
- showDialog('My maps',`<p class="small">Maps are saved in this browser. Export an editable copy to keep a backup or move it to another device.</p><div style="max-height:38dvh; overflow:auto">${list}</div>
- <div class="actions" style="justify-content:space-between;gap:4px"><button type="button" data-act="rename">${icon('pen')} Rename</button><button type="button" data-act="duplicate">${icon('copy')} Duplicate</button><button type="button" data-act="import">${icon('upload')} Import</button></div>
- <div class="actions"><button type="button" data-act="backups" class="outline">Backups</button><button type="button" data-act="example" class="outline">Examples</button><button type="button" data-act="new" class="primary">${icon('plus')} New map</button></div>`);
-}
-function rename(){
- showDialog('Rename map',`<label for="mapName">Map name</label><input name="title" id="mapName" maxlength="100" value="${esc(map.title)}" autofocus required>`,'Rename',({title})=>{
-  if(!title.trim())return false;
-  change(()=>{if(root().label===map.title)root().label=title.trim();map.title=title.trim()})
- })
-}
-function deleteMap(id){
- const m=maps.find(m=>m.id===id);if(!m)return;
- showDialog('Delete map?',`<p>This will permanently remove <strong>${esc(m.title)}</strong> from this browser.</p>`,'Delete map',()=>{
-  maps=maps.filter(m=>m.id!==id);
-  try{localStorage.removeItem(storageKey+id)}catch{}
-  if(id===map.id)openMap(maps[0]||newMap('My first map'));queueBackup()
- },null,true)
-}
-function newDialog(){
- showDialog('New mind map',`<label for="topic">Central idea</label><input id="topic" name="topic" placeholder="Book, chapter, or key question" maxlength="86" autofocus autocomplete="off">
- <label>Start with</label><div class="options">
- <label><input type="radio" name="kind" value="blank" checked>Blank page</label><label><input type="radio" name="kind" value="reading">Reading guide</label><label><input type="radio" name="kind" value="outline">Paste outline</label></div>
- <p class="small" id="formHint">Start with one idea. Press Tab to grow your first branch.</p>
- <div id="pasteBlock" hidden><textarea name="outline" aria-label="Indented outline" placeholder="Main claim&#10;  First reason&#10;  Second reason&#10;Application&#10;  A practical example"></textarea></div>
- <label>Page</label><div class="options"><label><input type="radio" name="orientation" value="wide" checked>A4 Landscape</label><label><input type="radio" name="orientation" value="tall">A4 Portrait</label></div>
- <p class="small" id="formError" style="color:#b44035" hidden></p>`,'Create map',v=>{
-  const m=newMap(v.topic.trim().normalize('NFC')||'Central idea',v.orientation==='tall',map.paper);
-  if(v.kind==='reading'){
-   const ideas=['Main claim','Context','Reasoning','Evidence','Connections','Response'];
-   ideas.forEach((l,i)=>node(m,m.nodes[0],l,cycle[i]))
-  }
-  if(v.kind==='outline'){
-   let err=$('#formError');
-   function fail(s){err.hidden=false;err.textContent=s;return false}
-   const lines=v.outline.split(/\r?\n/).filter(l=>l.trim().length);
-   if(!lines.length)return fail('Add at least one idea to your outline.');
-   if(lines.length>160)return fail('Split this outline into maps with up to 160 ideas each.');
-   let stack=[{indent:-1,n:m.nodes[0]}],k=0;
-   for(const line of lines){
-    const text=line.trim().replace(/^([-*+•–—]|\d+[.)])\s+/,'').normalize('NFC');
-    if(!text)continue;
-    if(text.length>sentenceLimit)return fail('Shorten this label to 360 characters or fewer — '+text.slice(0,36)+'…');
-    const indent=line.match(/^\s*/)[0].replace(/\t/g,'    ').length;
-    while(stack.length>1&&stack.at(-1).indent>=indent)stack.pop();
-    if(stack.length>22)return fail('Use fewer levels of indentation.');
-    const par=stack.at(-1).n;
-    const n=node(m,par,text,par.parent?par.color:cycle[k++%cycle.length]);
-    stack.push({indent,n})
-   }
-  }
-  arrange(m);openMap(m);queueBackup();
-  if(!v.topic.trim())begin('r');
-  else{pick('r');snack(v.kind==='blank'?'Press Tab or tap + to add a branch.':'Drag a branch to reposition it. Double-click a label to edit.')}
- });
- modal.querySelectorAll('[name=kind]').forEach(r=>r.onchange=()=>{
-  $('#pasteBlock').hidden=r.value!=='outline';$('#formError').hidden=true;
-  $('#formHint').textContent=({blank:'Start with one idea. Press Tab to grow your first branch.',reading:'Six starting branches for context, the main claim, reasoning, evidence, connections, and your response.',outline:'Use one idea per line. Indent supporting ideas with tabs or spaces. Sentences wrap along each curve.'})[r.value]
- })
-}
 function noteDialog(n,sticky=false,before=null){
  const old=before||snapshot();
  const value=(sticky?n.label:n.note)||'';
@@ -1572,7 +1926,7 @@ function helpDialog(){
  <p>Drag the green + to draw a branch exactly where you want it. Use the dashed line to connect two ideas, then name the connection.</p>
  <p>In <b>Recall</b>, explain what belongs on each empty line, then tap to reveal it. Tap it again to hide the whole branch.</p><hr>
  ${rows.map(([l,k])=>`<div class="helpRow"><span>${l}</span><kbd>${k}</kbd></div>`).join('')}
- <hr><p class="small">Click the map title to find your maps. Use Export → Back up all maps to keep a copy in Google Drive. Rotate from the control beside zoom. Turn on the print option to keep the rotation in your PDF. The dotted guide and editing controls stay off your printed map.</p>`,'Got it',()=>{})
+ <hr><p class="small">Open Library to find a file, or click its title to change the folder and tags. Use Pages to add a new sheet or duplicate a page. Page Up and Page Down switch pages. Choose Export → Back up all maps to keep a copy in Google Drive. Rotate from the control beside zoom. Turn on the print option to keep the rotation in your PDF. The dotted guide and editing controls stay off your printed map.</p>`,'Got it',()=>{})
 }
 function switchPage(portrait){
  if(map.portrait===portrait)return;
@@ -1592,7 +1946,7 @@ function switchPage(portrait){
 function extraMenu(el,n){
  pop(el,row('linkFrom','connect','Connect to…')+(n.parent?row('reattach','move','Move under…'):'')+
  row('art','sticker',n.art?'Change doodle':'Add doodle')+(n.art?row('noart','eraser','Remove doodle'):'')+
- (n.parent?row('bigger','plus','Larger lettering')+row('smaller','minus','Smaller lettering')+row('flipText','move',boxes[n.id]?.textSide===-1?'Text above branch':'Text below branch')+(n.textSide?row('autoText','clean','Auto text position'):''):'')+
+ (n.parent?row('bigger','plus','Larger lettering')+row('smaller','minus','Smaller lettering')+(nodeStyle(map)?'':row('flipText','move',boxes[n.id]?.textSide===-1?'Text above branch':'Text below branch')+(n.textSide?row('autoText','clean','Auto text position'):'')):'')+
  '<hr>'+row('arrange','clean','Arrange branches'))
 }
 function stampsMenu(el,attach=false){
@@ -1616,11 +1970,11 @@ document.addEventListener('click',e=>{
  if(a==='extra'){extraMenu(el,n);return}
  if(a==='art'){stampsMenu($('#context'),true);return}
  if(a==='export'){
-  pop(el,'<h3>Export this map</h3>'+row('pdf','note','A4 PDF')+row('png','image','PNG image')+row('print','print','Print','Ctrl P')+'<hr>'+row('json','download','Editable copy','JSON')+row('outline','text','Reading outline','TXT')+'<hr>'+row('backups','drive','Back up all maps')+row('import','upload','Import / restore'));return
+  pop(el,'<h3>This page</h3>'+row('pdf','note','A4 PDF')+row('png','image','PNG image')+row('print','print','Print','Ctrl P')+row('outline','text','Reading outline','TXT')+'<hr><h3>Entire file</h3>'+(book.pages.length>1?row('pdfAll','pages','PDF · All pages',book.pages.length):'')+row('json','download','Editable copy','JSON')+'<hr>'+row('backups','drive','Back up all maps')+row('import','upload','Import / restore'),265);return
  }
  if(a==='paper'){
   pop(el,'<h3>Page</h3>'+row('landscape','sheet','A4 Landscape','',!map.portrait)+row('portrait','portrait','A4 Portrait','',map.portrait)+'<hr>'+
-  row('rotatePanel','cw','Rotate page','R')+'<hr>'+row('dots','dot','Dot grid','',map.paper==='dots')+row('plain','sheet','Plain paper','',map.paper!=='dots')+'<hr>'+row('arrange','clean','Arrange branches'));return
+  row('pages','pages','Manage pages')+row('rotatePanel','cw','Rotate page','R')+'<hr>'+row('dots','dot','Dot grid','',map.paper==='dots')+row('plain','sheet','Plain paper','',map.paper!=='dots')+'<hr>'+row('arrange','clean','Arrange branches'));return
  }
  if(a==='weight'){
   pop(el,'<h3>Line width</h3>'+[1.5,3,5,8].map((w,i)=>`<button class="item" data-value="${w}" data-act="width">${icon('weight',w)}<span>${['Fine','Medium','Bold','Marker'][i]}</span>${(n?.weight||weight)===w?icon('check'):''}</button>`).join(''),178);return
@@ -1633,19 +1987,19 @@ document.addEventListener('click',e=>{
   case 'help':helpDialog();break;
   case 'commit':finish();break;
   case 'new':newDialog();break;
+  case 'pages':pagesDialog();break;
+  case 'organize':organizeFile(book,false);break;
+  case 'pdfAll':exportMap('pdfAll');break;
   case 'library':library();break;
   case 'open':{
    const m=maps.find(m=>m.id===el.dataset.key);
-   if(m.id===map.id)modal.close();else openMap(m);break
+   if(!m||m.id===book.id)modal.close();else openMap(m);break
   }
   case 'example':
    showDialog('Try an example','<p class="small">Each example opens as a new, editable map.</p>'+row('readingSample','map','Active Reading')+row('passageSample','map','Ephesians 2:1–10'));
    break;
   case 'readingSample':openMap(sample());queueBackup();break;
   case 'passageSample':openMap(passageExample());queueBackup();break;
-  case 'rename':rename();break;
-  case 'removeMap':deleteMap(el.dataset.key);break;
-  case 'duplicate':openMap({...clone(map),id:uid(),updated:Date.now(),title:map.title.slice(0,170)+' (copy)'});queueBackup();break;
   case 'backups':backupDialog();break;
   case 'linkFile':chooseBackup();break;
   case 'stopBackup':stopBackup();break;
@@ -1697,46 +2051,590 @@ $('#custom').onchange=e=>chooseColor(e.target.value);
 </script>
 <script>
 'use strict';
+const cleanText=s=>String(s).trim().replace(/\s+/g,' ').normalize('NFC');
+const canonical=s=>cleanText(s).toLocaleLowerCase();
+const searchable=s=>canonical(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+const folderName=f=>folders.find(x=>x.id===f.folderId)?.name||'Unfiled';
+const allTags=()=>[...new Map(maps.flatMap(f=>f.tags).map(t=>[canonical(t),t])).values()].sort((a,b)=>a.localeCompare(b));
+const uniqueName=(name,suffix,files)=>{
+ const taken=new Set(files.map(f=>canonical(f.title)));let n=0,title=name;
+ do{n++;title=name.slice(0,145)+' ('+suffix+(n>1?' '+n:'')+')'}while(taken.has(canonical(title)));
+ return title
+};
+function folderOptions(active){
+ return '<option value="">Unfiled</option>'+folders.map(d=>`<option value="${d.id}" ${d.id===active?'selected':''}>${esc(d.name)}</option>`).join('')
+}
+let shelf,thumbObserver;
+function loadPreviews(pairs,container){
+ thumbObserver?.disconnect();
+ const src=new Map(pairs);
+ const draw=el=>{if(el?.isConnected)el.innerHTML=pagePreview(src.get(el))};
+ if(!window.IntersectionObserver){pairs.forEach(([el])=>draw(el));return}
+ thumbObserver=new IntersectionObserver((entries,observer)=>{
+  for(const entry of entries)if(entry.isIntersecting){observer.unobserve(entry.target);draw(entry.target)}
+ },{root:container,rootMargin:'80px'});
+ for(const [el] of pairs)thumbObserver.observe(el)
+}
+function library(keep=false){
+ if(!keep||!shelf)shelf={folder:'*',tag:'',q:'',sort:'recent'};
+ if(shelf.folder&&shelf.folder!=='*'&&!folders.some(f=>f.id===shelf.folder))shelf.folder='*';
+ if(shelf.tag&&!allTags().some(t=>canonical(t)===canonical(shelf.tag)))shelf.tag='';
+ showDialog('Library',`<div class="libActions">
+ <button type="button" data-act="import">${icon('upload')}<span>Import</span></button>
+ <button type="button" data-act="backups">${icon('drive')}<span>Backups</span></button>
+ <button type="button" class="primary" data-lib="new">${icon('plus')}<span>New map</span></button></div>
+ <div class="shelfBody"><nav id="folders" aria-label="Library folders"></nav>
+ <section class="shelfMain"><div class="shelfSearch"><div>${icon('search')}<input id="findMap" type="search" placeholder="Search maps, pages, or tags" aria-label="Search library" value="${esc(shelf.q)}" autocomplete="off"></div>
+ <select id="shelfSort" aria-label="Sort maps"><option value="recent">Recent first</option><option value="name">Name A–Z</option></select></div>
+ <div id="shelfSummary"></div><div id="mapList"></div></section></div>
+ <div class="shelfFooter"><span>${icon('check')} Saved in this browser</span><button type="button" data-act="example">${icon('map')} Examples</button></div>`);
+ modal.className='shelf';
+ if(sessionOnly)$('.shelfFooter span').textContent='Unsaved changes. Download a backup.';
+ $('#shelfSort').value=shelf.sort;
+ $('#modalForm').onsubmit=e=>e.preventDefault();
+ $('#modalForm').onclick=e=>{
+  const el=e.target.closest('[data-lib]');if(!el)return;
+  const {lib,id}=el.dataset;
+  switch(lib){
+   case 'filter':shelf.folder=id;refreshShelf();break;
+   case 'tag':shelf.tag=canonical(shelf.tag)===canonical(id)?'':id;refreshShelf();break;
+   case 'new':newDialog(shelf.folder==='*'?'':shelf.folder,shelf.tag,true);return;
+   case 'folder':editFolder(id);return;
+   case 'clear':shelf.q='';$('#findMap').value='';shelf.folder='*';shelf.tag='';refreshShelf();break;
+   case 'edit':organizeFile(maps.find(f=>f.id===id),true);return
+  }
+ };
+ $('#findMap').oninput=e=>{shelf.q=e.target.value;showMatches()};
+ $('#shelfSort').onchange=e=>{shelf.sort=e.target.value;showMatches()};
+ refreshShelf()
+}
+function refreshShelf(){
+ const folderRow=(id,name,ico,cnt)=>`<div class="folderRow ${shelf.folder===id?'selected':''}">
+  <button type="button" data-lib="filter" data-id="${id}" aria-pressed="${shelf.folder===id}">${icon(ico)}<span>${esc(name)}</span><small>${cnt}</small></button>
+  ${id&&id!=='*'?`<button type="button" data-lib="folder" data-id="${id}" title="Edit folder" aria-label="Edit folder ${esc(name)}">${icon('more')}</button>`:''}</div>`;
+ const tags=allTags();
+ const old=$('#folders').scrollTop;
+ $('#folders').innerHTML=`<div class="folderGroup">${folderRow('*','All maps','stack',maps.length)}${folderRow('','Unfiled','unfiled',maps.filter(f=>!f.folderId).length)}</div>
+ <div class="folderHeading"><b>Folders</b><button type="button" data-lib="folder" aria-label="New folder" title="New folder">${icon('plus')}</button></div>
+ <div class="folderGroup">${folders.length?folders.map(d=>folderRow(d.id,d.name,'folder',maps.filter(f=>f.folderId===d.id).length)).join(''):`<button type="button" class="addFolder" data-lib="folder">${icon('folder')}New folder</button>`}</div>
+ <div class="folderHeading"><b>Tags</b></div><div class="tagWrap">${tags.length?tags.map(t=>`<button type="button" data-lib="tag" data-id="${esc(t)}" aria-pressed="${canonical(shelf.tag)===canonical(t)}">${esc(t)}</button>`).join(''):'<span class="small">Choose Organize on a map to add tags.</span>'}</div>`;
+ $('#folders').scrollTop=old;
+ showMatches()
+}
+function showMatches(){
+ const q=searchable(shelf.q);
+ const results=maps.filter(f=>{
+  if(shelf.folder!=='*'&&shelf.folder!==f.folderId)return false;
+  if(shelf.tag&&!f.tags.some(t=>canonical(t)===canonical(shelf.tag)))return false;
+  if(!q)return true;
+  return searchable([f.title,folderName(f),...f.tags].join(' ')).includes(q)||f.pages.some(p=>searchable(p.title).includes(q)||p.nodes.some(n=>searchable(n.label).includes(q)))
+ }).sort((a,b)=>shelf.sort==='name'?a.title.localeCompare(b.title):b.updated-a.updated);
+ const folder=shelf.folder==='*'?'All maps':folderName({folderId:shelf.folder});
+ $('#shelfSummary').innerHTML=`<h3>${esc(folder)}</h3>${shelf.tag?`<button type="button" data-lib="tag" data-id="${esc(shelf.tag)}">${esc(shelf.tag)}${icon('close')}</button>`:''}<span aria-live="polite">${results.length} ${results.length===1?'map':'maps'}</span>`;
+ const grid=$('#mapList');grid.scrollTop=0;
+ if(!results.length){
+  grid.innerHTML=`<div class="noMatches">${icon('folder')}<b>${shelf.tag||q?'No matching maps':'This folder is empty'}</b><button type="button" data-lib="${shelf.tag||q?'clear':'new'}" class="outline">${shelf.tag||q?'Clear filters':'Create a map'}</button></div>`;return
+ }
+ grid.innerHTML=results.map(f=>{
+  const count=f.pages.length,date=new Date(f.updated).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
+  return `<article class="mapCard ${f===book?'opened':''}">
+  <button type="button" class="openCard" data-act="open" data-key="${f.id}" aria-label="Open ${esc(f.title)}">
+   <span class="mapPreview"></span><span class="mapHeading">${esc(f.title)}</span>
+   <span class="mapMeta">${icon('folder')}<span>${esc(folderName(f))}</span>· ${count} ${count===1?'page':'pages'}</span></button>
+  ${f===book?'<span class="openBadge">Open</span>':''}
+  ${f.tags.length?`<div class="tagWrap">${f.tags.map(t=>`<button type="button" data-lib="tag" data-id="${esc(t)}">${esc(t)}</button>`).join('')}</div>`:''}
+  <div class="cardFoot"><time>${esc(date)}</time><button type="button" data-lib="edit" data-id="${f.id}" aria-label="Organize ${esc(f.title)}">${icon('pen')}Organize</button></div></article>`
+ }).join('');
+ loadPreviews($$('.mapPreview').map((el,i)=>[el,currentPage(results[i])]),grid)
+}
+function saveFolders(list){
+ try{localStorage.setItem(folderKey,JSON.stringify(list))}
+ catch{showFormError('This browser could not save your folders. Download a backup and check available space.');return false}
+ folders=list;queueBackup();return true
+}
+function showFormError(message){
+ const el=$('#formError');if(el){el.hidden=false;el.textContent=message}
+ return false
+}
+function editFolder(id){
+ const old=folders.find(d=>d.id===id);
+ showDialog(old?'Edit folder':'New folder',`<label for="folderName">Folder name</label>
+ <input name="name" id="folderName" maxlength="80" autofocus required value="${esc(old?.name||'')}" autocomplete="off">
+ <p class="small formError" id="formError" hidden></p>${old?`<button class="danger deleteFolder" type="button" id="deleteFolder">${icon('trash')}Delete folder</button>`:''}`,old?'Save changes':'Create folder',v=>{
+  const name=cleanText(v.name);
+  if(!name)return showFormError('Enter a folder name.');
+  if(folders.some(d=>canonical(d.name)===canonical(name)&&d!==old))return showFormError('A folder already uses that name.');
+  const dest={id:old?.id||uid(),name};
+  if(!saveFolders(old?folders.map(d=>d===old?dest:d):[...folders,dest]))return false;
+  shelf.folder=dest.id;shelf.tag='';shelf.q='';library(true);return false
+ },()=>library(true));
+ if(old)$('#deleteFolder').onclick=()=>showDialog('Delete folder?',`<p>Delete <b>${esc(old.name)}</b>? All its maps will move to Unfiled. Their tags and pages will stay intact.</p><p class="small formError" id="formError" hidden></p>`,'Delete folder',()=>{
+  if(!saveFolders(folders.filter(f=>f!==old)))return false;
+  for(const f of maps)if(f.folderId===id){f.folderId='';persistFile(f)}
+  shelf.folder='';library(true);return false
+ },()=>editFolder(id),true)
+}
+function organizeFile(f,returnToLibrary=true){
+ if(!f)return;
+ const tags=f.tags.slice(),known=allTags(),backToList=()=>{if(returnToLibrary)library(true)};
+ showDialog('Organize map',`<label for="mapName">File name</label><input name="title" id="mapName" maxlength="180" value="${esc(f.title)}" required autocomplete="off">
+ <label for="pickFolder">Folder</label><select name="folder" id="pickFolder">${folderOptions(f.folderId)}<option value="+">+ New folder</option></select>
+ <input id="inlineFolder" name="folderName" placeholder="New folder name" aria-label="New folder name" maxlength="80" hidden>
+ <label for="addTag">Tags <span class="small" id="tagCount"></span></label><div id="tagsEditor" class="tagWrap"></div>
+ <div class="addTags"><input id="addTag" placeholder="Type a tag, then press Enter" maxlength="220" autocomplete="off"><button class="outline" type="button" id="addTagButton">Add</button></div>
+ <div class="tagWrap" id="suggestTags"></div>
+ <p class="small formError" id="formError" role="alert" hidden></p>
+ <div class="otherActions"><button type="button" id="copyFile">${icon('copy')}Duplicate file</button><button type="button" class="danger" id="deleteFile">${icon('trash')}Delete file</button></div>`,'Save changes',v=>{
+  const fileLabel=cleanText(v.title);
+  if(!fileLabel)return showFormError('Enter a file name.');
+  if(!acceptTags())return false;
+  let folderId=v.folder;
+  if(folderId==='+'){
+   const name=cleanText(v.folderName);
+   if(!name)return showFormError('Enter a folder name.');
+   const existing=folders.find(d=>canonical(d.name)===canonical(name));
+   folderId=existing?.id||uid();
+   if(!existing&&!saveFolders([...folders,{id:folderId,name}]))return false
+  }
+  f.title=fileLabel;f.folderId=folderId;f.tags=tags;f.updated=Date.now();persistFile(f);queueBackup();
+  if(f===book)title();
+  if(returnToLibrary){
+   if(shelf.folder!=='*')shelf.folder=folderId;
+   if(!tags.some(t=>canonical(t)===canonical(shelf.tag)))shelf.tag='';
+   shelf.q='';library(true);return false
+  }
+ },backToList);
+ const input=$('#addTag');
+ function drawTags(){
+  $('#formError').hidden=true;
+  $('#tagCount').textContent=`${tags.length} / 5`;
+  input.disabled=$('#addTagButton').disabled=tags.length>=5;
+  input.placeholder=tags.length===5?'Five tags added':'Type a tag, then press Enter';
+  $('#tagsEditor').innerHTML=tags.map((t,i)=>`<button type="button" data-remove="${i}" aria-label="Remove tag ${esc(t)}">${esc(t)}${icon('close')}</button>`).join('');
+  $('#suggestTags').innerHTML=tags.length>=5?'':known.filter(t=>tags.every(x=>canonical(t)!==canonical(x))&&searchable(t).includes(searchable(input.value))).slice(0,8).map(t=>`<button type="button" data-tag="${esc(t)}">${esc(t)}</button>`).join('')
+ }
+ function acceptTags(){
+  const added=tags.slice();
+  for(let t of input.value.split(/[,;\n]/).map(s=>cleanText(s).replace(/^#+/,'').trim()).filter(Boolean)){
+   if(t.length>40)return showFormError('Use up to 40 characters per tag.');
+   if(!added.some(x=>canonical(x)===canonical(t)))added.push(known.find(x=>canonical(x)===canonical(t))||t)
+  }
+  if(added.length>5)return showFormError('Choose up to five tags per map.');
+  tags.splice(0,tags.length,...added);input.value='';drawTags();return true
+ }
+ input.onkeydown=e=>{if(!e.isComposing&&['Enter',',',';'].includes(e.key)){e.preventDefault();acceptTags()}};
+ input.oninput=drawTags;
+ $('#addTagButton').onclick=()=>{acceptTags();input.focus()};
+ $('#tagsEditor').onclick=e=>{const b=e.target.closest('button');if(b){tags.splice(Number(b.dataset.remove),1);drawTags();input.focus()}};
+ $('#suggestTags').onclick=e=>{const b=e.target.closest('button');if(b){input.value=b.dataset.tag;acceptTags()}};
+ $('#pickFolder').onchange=e=>{const el=$('#inlineFolder');el.hidden=e.target.value!=='+';if(!el.hidden)el.focus()};
+ $('#copyFile').onclick=()=>{
+  const dup=clone(f);dup.id=uid();dup.title=uniqueName(f.title,'copy',maps);
+  dup.pages.forEach(p=>{const active=p.id===dup.activePage;p.id=uid();if(active)dup.activePage=p.id});
+  openMap(dup,true);snack('Copied the file and all its pages.')
+ };
+ $('#deleteFile').onclick=()=>deleteMap(f,returnToLibrary);
+ drawTags()
+}
+function deleteMap(f,returnToLibrary){
+ showDialog('Delete file?',`<p>Delete <strong>${esc(f.title)}</strong> and ${f.pages.length===1?'its page':'all '+f.pages.length+' pages'} from this browser? This cannot be undone.</p><p id="formError" class="small formError" hidden></p>`,'Delete file',()=>{
+  try{localStorage.removeItem(storageKey+f.id)}catch{return showFormError('This browser could not remove the file.')}
+  unsaved.delete(f.id);maps=maps.filter(m=>m!==f);
+  if(f===book)openMap(maps[0]||newMap('My first map'));else saveIndicator();
+  queueBackup();if(returnToLibrary){library(true);return false}
+ },()=>organizeFile(f,returnToLibrary),true)
+}
+
+</script>
+<script>
+'use strict';
+const pageKind=p=>Object.hasOwn(templateNames,p.template)?p.template:'blank';
+const templateLabel=p=>templateNames[pageKind(p)];
+function goPage(id){
+ if(edit)finish();
+ if(!book.pages.some(p=>p.id===id))return;
+ book.activePage=id;openMap(book)
+}
+function addPage(duplicate=false,blank=false){
+ if(edit)finish();
+ const i=book.pages.indexOf(map);
+ const kind=blank?'blank':pageKind(map);
+ const page=duplicate?clone(map):makePage(kind,'Central idea',map.portrait,map.paper);
+ page.id=uid();page.updated=Date.now();
+ if(duplicate)page.title=uniqueName(map.title,'copy',book.pages);
+ book.pages.splice(i+1,0,page);book.activePage=page.id;openMap(book,true);
+ if(duplicate)snack('Page duplicated. Edits stay on this copy.');
+ else begin('r')
+}
+function movePage(p,step){
+ const i=book.pages.indexOf(p),to=i+step;
+ if(i<0||to<0||to>=book.pages.length)return;
+ book.pages.splice(i,1);book.pages.splice(to,0,p);save();pagesDialog(p.id)
+}
+function renamePage(p){
+ showDialog('Rename page',`<label for="pageName">Page name</label><input name="title" id="pageName" value="${esc(p.title)}" required pattern=".*\\S.*" maxlength="150" autofocus>
+ <p class="small">The file name and the words on the paper will stay the same.</p>`,'Save',v=>{
+  if(!v.title.trim())return false;
+  p.title=cleanText(v.title);
+  if(p===map){back=[];forward=[]}
+  save();pagesDialog(p.id);return false
+ },()=>pagesDialog(p.id))
+}
+function removePage(p){
+ if(book.pages.length<=1)return;
+ showDialog('Delete page?',`<p>Remove <strong>${esc(p.title)}</strong> from ${esc(book.title)}? This cannot be undone.</p>`,'Delete page',()=>{
+  const i=book.pages.indexOf(p);
+  if(i<0||book.pages.length<2)return;
+  book.pages.splice(i,1);
+  if(p===map){book.activePage=book.pages[Math.min(i,book.pages.length-1)].id;openMap(book,true)}else save();
+  pagesDialog();return false
+ },()=>pagesDialog(p.id),true)
+}
+function pagesDialog(focusId=map.id){
+ const count=book.pages.length;
+ showDialog('Pages',`<p class="fileSubtitle">${esc(book.title)} · ${count} ${count===1?'page':'pages'}</p>
+ <div id="pageRows">${book.pages.map((p,i)=>`<div class="pageRow ${map===p?'current':''}" data-pid="${p.id}">
+ <button type="button" class="openPage" data-page="open" aria-label="Open page ${i+1}"><span class="pageNo">${i+1}</span><span class="thumb"></span><span class="pageDesc"><b>${esc(p.title)}</b><small>${esc(templateLabel(p))} · ${p.portrait?'Portrait':'Landscape'}</small></span></button>
+ <div class="pageActions">${[['up','up','Move earlier',!i],['down','chev','Move later',i===count-1],['rename','pen','Rename page'],['remove','trash','Delete page',count===1]].map(([id,ico,title,disabled])=>`<button type="button" data-page="${id}" ${disabled?'disabled':''} aria-label="${title} ${i+1}" title="${title}">${icon(ico)}</button>`).join('')}</div></div>`).join('')}</div>
+ <div class="pageNew"><p class="small">Insert after page ${book.pages.indexOf(map)+1} · ${esc(templateLabel(map))}</p>
+ <div class="row"><button type="button" class="primary" data-page="fresh">${icon('plus')}New from template</button><button type="button" class="outline" data-page="copy">${icon('copy')}Duplicate page</button>${pageKind(map)!=='blank'?'<button type="button" data-page="blank">Blank page</button>':''}</div></div>`);
+ modal.className='pagesDialog';
+ $('#modalForm').onclick=e=>{
+  const btn=e.target.closest('[data-page]');if(!btn)return;
+  const p=book.pages.find(p=>p.id===btn.closest('[data-pid]')?.dataset.pid);
+  switch(btn.dataset.page){
+   case 'open':goPage(p.id);break;
+   case 'up':movePage(p,-1);break;
+   case 'down':movePage(p,1);break;
+   case 'rename':renamePage(p);break;
+   case 'remove':removePage(p);break;
+   case 'fresh':addPage();break;
+   case 'copy':addPage(true);break;
+   case 'blank':addPage(false,true);break;
+  }
+ };
+ const rows=$$('.pageRow');loadPreviews(rows.map((el,i)=>[el.querySelector('.thumb'),book.pages[i]]),$('#pageRows'));
+ rows.find(el=>el.dataset.pid===focusId)?.scrollIntoView({block:'nearest'})
+}
+function newDialog(inFolder='',tag='',fromLibrary=false){
+ const gallery=Object.entries(templateNames).map(([id,name])=>{
+  const m=makePage(id,({blank:'Your idea',reading:'Reading',ink:'Project',cloud:'Explore',arrows:'Questions',study:'Study'})[id]);
+  return `<label class="templateCard"><input type="radio" name="kind" value="${id}" ${id==='blank'?'checked':''}><span class="templatePic">${pagePreview(m)}</span><b>${esc(name)}</b><i>${icon('check')}</i></label>`
+ }).join('');
+ showDialog('New mind map',`<label for="topic">Central idea</label><input id="topic" name="topic" placeholder="Book, chapter, or key question" maxlength="86" autofocus autocomplete="off">
+ <div class="templateBar"><b>Template</b><span>Plain white paper</span></div>
+ <div class="templateGrid">${gallery}</div>
+ <div class="newFields"><div><label>Page</label><div class="options"><label><input type="radio" name="orientation" value="wide" checked>Landscape</label><label><input type="radio" name="orientation" value="tall">Portrait</label></div></div>
+ <div><label for="newFolder">Folder</label><select id="newFolder" name="folder">${folderOptions(inFolder)}</select></div></div>
+ <details id="pasteBlock"><summary>Paste outline</summary><p class="small">Replace the starter branches with your own. Type one idea per line and indent supporting ideas.</p>
+ <textarea name="outline" aria-label="Indented outline" placeholder="Main claim&#10;  First reason&#10;  Second reason&#10;Application&#10;  A practical example"></textarea></details>
+ <p class="small formError" id="formError" hidden></p>`,'Create map',v=>{
+  const lines=v.outline.split(/\r?\n/).filter(l=>l.trim().length);
+  const m=makePage(v.kind,cleanText(v.topic)||'Central idea',v.orientation==='tall','plain',lines.length>0);
+  if(lines.length){
+   let err=$('#formError');
+   const fail=s=>{err.hidden=false;err.textContent=s;return false};
+   if(lines.length>160)return fail('Split this outline into pages with up to 160 ideas each.');
+   let stack=[{indent:-1,n:m.nodes[0]}];
+   for(const line of lines){
+    const text=line.trim().replace(/^([-*+•–—]|\d+[.)])\s+/,'').normalize('NFC');
+    if(!text)continue;
+    if(text.length>sentenceLimit)return fail('Shorten this label to 360 characters or fewer — '+text.slice(0,36)+'…');
+    const indent=line.match(/^\s*/)[0].replace(/\t/g,'    ').length;
+    while(stack.length>1&&stack.at(-1).indent>=indent)stack.pop();
+    if(stack.length>22)return fail('Use fewer levels of indentation.');
+    const par=stack.at(-1).n,n=node(m,par,text,branchInk(m,par,kids(par.id,m).length));
+    stack.push({indent,n})
+   }
+   arrange(m)
+  }
+  const f=wrapFile(m);f.folderId=v.folder;f.tags=tag?[tag]:[];
+  openMap(f,true);
+  if(!v.topic.trim())begin('r');
+  else{pick('r');snack(m.nodes.length===1?'Press Tab or tap + to add a branch.':'Double-click an idea to edit it. Drag a branch to move it.')}
+ },fromLibrary?()=>library(true):null);
+ modal.className='newDialog'
+}
+
+</script>
+<script>
+'use strict';
+// Google Identity Services is loaded only when the user requests a Drive connection.
+// This app uses a public web client ID. Access tokens never enter browser storage or exports.
+const driveScope='https://www.googleapis.com/auth/drive.file',clientSetting='mindleaf.drive.webClient',
+ driveRoot='https://www.googleapis.com/drive/v3/',driveUpload='https://www.googleapis.com/upload/drive/v3/files';
+const driveState={id:'',token:'',until:0,user:'',busy:false,request:0,configChecked:false,ready:false,notice:'',error:false};
+const clientValid=s=>/^\d+-[a-zA-Z0-9_-]+\.apps\.googleusercontent\.com$/.test(s);
+const keyValid=s=>typeof s==='string'&&/^[\w-]{1,220}$/.test(s);
+function resetDrive(){
+ driveState.token='';driveState.until=0;driveState.user='';driveState.busy=false;
+ driveState.request++
+}
+function driveLive(){
+ if(!driveState.token)return false;
+ if(Date.now()>=driveState.until){resetDrive();driveState.notice='Your session ended. Connect again to access Drive.';driveState.error=true;return false}
+ return true
+}
+function driveNotice(text,bad=false){
+ driveState.notice=text;driveState.error=bad;
+ const msg=$('#driveStatus');
+ if(msg){msg.textContent=text;msg.classList.toggle('formError',bad)}
+}
+function driveView(){
+ if(modal.open&&$('#drivePanel'))driveDialog()
+}
+function driveSetup(){
+ const origin=location.origin;
+ showDialog('Set up Google Drive',`<div class="backupBody">
+ <p>Use a Google OAuth client for a <b>Web application</b>. One setup lets this browser connect to Drive.</p>
+ <ol class="setupSteps"><li>In <a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener noreferrer">Google Cloud</a>, select or create a project and enable the Google Drive API.</li>
+ <li>Open <a href="https://console.cloud.google.com/auth/overview" target="_blank" rel="noopener noreferrer">Google Auth Platform</a>. Set the app name and audience. If the project is in testing, add your Google account as a test user. Add <code>drive.file</code> under Data access.</li>
+ <li>In <a href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noopener noreferrer">Clients</a>, create a Web application client. Add this exact authorized JavaScript origin
+ <code class="originText">${esc(origin)}</code></li></ol>
+ <label for="driveClient">Web client ID</label><input id="driveClient" name="client" value="${esc(driveState.id)}" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="…apps.googleusercontent.com" required>
+ <p class="small">Paste only the client ID. Keep the client secret out of Mindleaf and GitHub.</p>
+ <p class="small formError" id="formError" role="alert" hidden></p></div>`,'Save client ID',v=>{
+  const id=v.client.trim();
+  if(!clientValid(id))return showFormError('Enter the full web client ID ending in .apps.googleusercontent.com.');
+  resetDrive();driveState.id=id;driveState.configChecked=true;
+  try{localStorage.setItem(clientSetting,id);driveNotice('Client ID saved in this browser.')}catch{driveNotice('Client ID set for this tab only.')}
+  driveDialog();return false
+ },driveDialog)
+}
+function driveDialog(){
+ const available=location.protocol==='https:'||['localhost','127.0.0.1'].includes(location.hostname);
+ const live=driveLive();
+ if(!driveState.configChecked&&available){
+  driveState.configChecked=true;
+  try{const id=localStorage.getItem(clientSetting);if(clientValid(id))driveState.id=id}catch{}
+  if(!driveState.id){
+   // A Pages owner can supply just the public ID next to index.html.
+   fetch('./google-client-id.txt',{cache:'no-store',credentials:'same-origin',redirect:'error'})
+    .then(r=>r.ok?r.text():'').then(value=>{
+     const id=value.trim();
+     if(!driveState.id&&clientValid(id)){driveState.id=id;driveView()}
+    }).catch(()=>{})
+  }
+ }
+ const disabled=driveState.busy?'disabled':'';
+ const authActions=live?`<p class="driveAccount">${icon('check')}${esc(driveState.user||'Connected to Google Drive')}</p>
+  <div class="backupBtns"><button type="button" class="primary" id="driveSave" ${disabled}>${icon('drive')}Back up now</button><button type="button" class="outline" id="driveRestore" ${disabled}>View backups</button></div>
+  <div id="driveResults"></div><button type="button" id="driveDisconnect" ${disabled}>Disconnect</button>`:
+  driveState.id?`<div class="backupBtns"><button type="button" class="primary" id="driveConnect" ${disabled}>${icon('drive')}Connect Google Drive</button><button type="button" id="configureDrive" ${disabled}>Change setup</button></div>`:
+  `<button type="button" class="primary" id="configureDrive">Set up Google Drive</button>`;
+ showDialog('Google Drive',`<div id="drivePanel" class="backupBody">
+ <p>Save all ${maps.length} ${maps.length===1?'map':'maps'} in a dated JSON file in <b>My Drive / Mindleaf Backups</b>. Each backup keeps every page, tag and folder. Older backups stay in place.</p>
+ ${available?authActions:'<p class="small">Open Mindleaf on an HTTPS site such as GitHub Pages for Google sign-in. You can also choose a file in your synced Drive folder under Backups.</p>'}
+ <p id="driveStatus" role="status" class="small ${driveState.error?'formError':''}">${esc(driveState.notice)}</p>
+ <p class="small">Backups run when you choose <b>Back up now</b>. Google sign-in uses temporary access to files created or opened through this app. Closing this tab ends the session.</p>
+ <hr><button type="button" id="driveBack">Other backup options</button></div>`,null,null,()=>backupDialog());
+ $('#driveBack').onclick=backupDialog;
+ if($('#configureDrive'))$('#configureDrive').onclick=driveSetup;
+ if($('#driveConnect')){
+  const btn=$('#driveConnect');btn.disabled=true;
+  if(!driveState.busy)loadGoogle(btn);
+  btn.onclick=connectDrive
+ }
+ if($('#driveSave')){
+  $('#driveSave').onclick=()=>driveOperation(saveToDrive,true);
+  $('#driveRestore').onclick=()=>driveOperation(listDrive);
+  $('#driveDisconnect').onclick=()=>{
+   resetDrive();driveNotice('Disconnected on this device. Your Drive backups are unchanged.');driveDialog()
+  }
+ }
+}
+let gisLoading;
+function loadGoogle(btn){
+ if(window.google?.accounts?.oauth2){btn.disabled=false;return}
+ if(!gisLoading)gisLoading=new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  const timer=setTimeout(()=>{script.remove();reject(Error())},16000);
+  script.src='https://accounts.google.com/gsi/client';script.async=true;
+  script.onload=()=>{clearTimeout(timer);window.google?.accounts?.oauth2?resolve():reject(Error())};
+  script.onerror=()=>{clearTimeout(timer);script.remove();reject(Error())};
+  document.head.append(script)
+ });
+ btn.textContent='Loading Google…';
+ gisLoading.then(()=>{btn.disabled=false;btn.textContent='Connect Google Drive'}).catch(()=>{
+  gisLoading=null;if(!btn.isConnected)return;
+  driveNotice('Google sign-in could not load. Check your internet connection or use a linked backup file.',true);
+  btn.disabled=false;btn.textContent='Try loading Google again';btn.onclick=()=>{driveNotice('');driveDialog()}
+ })
+}
+function connectDrive(){
+ if(driveState.busy)return;
+ const ticket=++driveState.request;
+ driveState.busy=true;driveNotice('Choose your account in the Google window.');
+ const done=(message)=>{
+  if(ticket!==driveState.request)return;
+  clearTimeout(limit);resetDrive();driveNotice(message,true);driveView()
+ };
+ const limit=setTimeout(()=>done('Sign-in timed out. Try connecting again.'),120000);
+ try{
+  const client=google.accounts.oauth2.initTokenClient({
+   client_id:driveState.id,scope:driveScope,include_granted_scopes:false,
+   callback:async result=>{
+    if(ticket!==driveState.request)return;
+    if(result.error||!result.access_token||!google.accounts.oauth2.hasGrantedAllScopes(result,driveScope)){
+     done('Google Drive permission was not granted. No files were changed.');return
+    }
+    clearTimeout(limit);
+    driveState.token=result.access_token;driveState.until=Date.now()+Math.max(1,Number(result.expires_in||3600)-45)*1000;
+    try{
+     const user=await driveRequest('about?fields=user(displayName,emailAddress)');
+     if(ticket!==driveState.request)return;
+     driveState.user=user.user?.emailAddress||user.user?.displayName||'Google Drive';
+     driveState.busy=false;driveNotice('Connected. Choose Back up now to save this library.');driveView()
+    }catch(err){done(err.message)}
+   },
+   error_callback:err=>done(err.type==='popup_closed'?'Sign-in canceled.':'Allow pop-ups for this site, then try connecting again.')
+  });
+  client.requestAccessToken({prompt:'select_account'});
+  if($('#driveConnect'))$('#driveConnect').disabled=true;
+  if($('#configureDrive'))$('#configureDrive').disabled=true
+ }catch{done('Could not start Google sign-in. Check the web client ID and authorized origin.')}
+}
+async function driveRequest(endpoint,init={},upload=false){
+ if(!driveLive())throw Error('Reconnect to Google Drive to continue.');
+ const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),60000);
+ try{
+  const response=await fetch((upload?driveUpload:driveRoot)+endpoint,{...init,signal:ctl.signal,cache:'no-store',credentials:'omit',redirect:'error',headers:{...init.headers,Authorization:'Bearer '+driveState.token}});
+  if(response.status===401){driveState.token='';throw Error('Google access expired. Connect again to continue.')}
+  if(response.status===403)throw Error('Google denied access. Check the Drive API, app permissions and available Drive space.');
+  if(!response.ok)throw Error('Google Drive could not complete the request ('+response.status+').');
+  if(Number(response.headers.get('Content-Length'))>45*1024*1024)throw Error('This backup is too large to open here.');
+  return await response.json()
+ }catch(error){
+  if(error.name==='AbortError'||error instanceof TypeError)throw Error('Could not reach Google Drive. Check your connection.');
+  throw error
+ }finally{clearTimeout(timer)}
+}
+async function driveOperation(task,writing=false){
+ if(driveState.busy)return;
+ if(!driveLive()){driveView();return}
+ driveState.busy=true;
+ const ticket=driveState.request;
+ const block=val=>$$('#drivePanel button').filter(b=>b.id!=='driveBack').forEach(b=>b.disabled=val);
+ block(true);
+ try{await task()}
+ catch(err){driveNotice(err.message+(writing?' Check Drive before retrying.':''),true)}
+ finally{
+  if(ticket===driveState.request){
+   driveState.busy=false;block(false);
+   if(!driveLive())driveView()
+  }
+ }
+}
+async function driveFiles(kind,limit){
+ const q=`trashed = false and 'me' in owners and appProperties has { key='mindleafKind' and value='${kind}' }`;
+ const opts=new URLSearchParams({q,spaces:'drive',fields:'files(id,name,createdTime,size)',orderBy:'createdTime desc',pageSize:String(limit)});
+ const data=await driveRequest('files?'+opts);
+ if(!Array.isArray(data.files))throw Error('Could not read your backup list.');
+ return data.files.filter(f=>keyValid(f.id))
+}
+async function saveToDrive(){
+ const body=new Blob([libraryText()],{type:'application/json'});
+ if(body.size>5*1024*1024)throw Error('Use Download all maps for this library, which exceeds the 5 MB upload limit.');
+ driveNotice('Saving a new backup…');
+ const existing=await driveFiles('folder',1);
+ const folder=existing[0]||await driveRequest('files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+  name:'Mindleaf Backups',mimeType:'application/vnd.google-apps.folder',appProperties:{mindleafKind:'folder'}
+ })});
+ if(!keyValid(folder.id))throw Error('Could not confirm the backup folder.');
+ const now=new Date(),name='Mindleaf-'+now.toISOString().slice(0,19).replace(/:/g,'-')+'Z.json';
+ const meta={name,parents:[folder.id],mimeType:'application/json',appProperties:{mindleafKind:'library-v3'}};
+ const boundary='mindleaf_'+uid()+uid();
+ const parts=new Blob([`--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n`,body,`\r\n--${boundary}--\r\n`]);
+ const uploaded=await driveRequest('?uploadType=multipart&fields=id,name,size',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+boundary},body:parts},true);
+ if(!keyValid(uploaded.id)||Number(uploaded.size)!==body.size)throw Error('Could not confirm the saved file.');
+ driveNotice('Saved '+name+' at '+now.toLocaleTimeString()+'.');
+ const area=$('#driveResults');if(area)area.innerHTML=`<p class="small"><a target="_blank" rel="noopener noreferrer" href="https://drive.google.com/drive/folders/${folder.id}">Open Mindleaf Backups in Drive</a></p>`
+}
+async function listDrive(){
+ driveNotice('Looking for your backups…');
+ const list=await driveFiles('library-v3',30);
+ const area=$('#driveResults');if(!area)return;
+ driveNotice(list.length?'Choose a backup to preview before importing. Showing up to 30 recent backups.':'No backups found for this Google account and app.');
+ area.innerHTML=list.map((f,i)=>`<button type="button" class="item" data-restore="${i}">${icon('download')}<span>${esc(f.name)}<small>${esc(new Date(f.createdTime).toLocaleString())}</small></span></button>`).join('');
+ area.onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const f=list[+b.dataset.restore];
+  driveOperation(async()=>{
+   driveNotice('Opening backup…');
+   if(+f.size>45*1024*1024)throw Error('This backup is too large.');
+   const data=await driveRequest('files/'+f.id+'?alt=media');
+   if(!area.isConnected)return;
+   try{importReady(data);driveNotice('Backup opened.')}catch{throw Error('This file is not a valid Mindleaf library.')}
+  })
+ }
+}
+
+</script>
+<script>
+'use strict';
 // Backups are separate from the public app. A local file handle is granted only by the user.
 const backupFilename=()=>`Mindleaf-maps-${new Date().toISOString().slice(0,10)}.json`;
-const packageMaps=(list,active)=>({app:'Mindleaf',version:2,kind:'library',saved:new Date().toISOString(),active,maps:list});
+function packageMaps(list,active,dirs=folders){
+ return {app:'Mindleaf',version:3,kind:'library',saved:new Date().toISOString(),active,folders:dirs,maps:list}
+}
 function libraryText(){
- const list=maps.map(m=>m.id===map.id&&edit?JSON.parse(edit.before):m);
- return JSON.stringify(packageMaps(list,map.id),null,2)
+ const list=maps.map(f=>f===book&&edit?{...f,pages:f.pages.map(p=>p===map?JSON.parse(edit.before):p)}:f);
+ return JSON.stringify(packageMaps(list,book.id),null,2)
 }
+const validKey=k=>typeof k==='string'&&/^[\w-]{1,80}$/.test(k);
 function readBackup(data){
- if(data?.app==='Mindleaf'&&data.version===2&&data.kind==='library'){
-  if(!Array.isArray(data.maps)||!data.maps.length||data.maps.length>3000)throw Error('Invalid library');
-  const active=Math.max(0,data.maps.findIndex(m=>m.id===data.active));
-  const incoming=data.maps.map(m=>validate({app:'Mindleaf',version:1,map:m}));
-  return {incoming,active}
- }
- return {incoming:[validate(data)],active:0}
-}
-function restoreCopies({incoming,active}){
- const installed=[],titles=new Set(maps.map(m=>m.title));
- try{
-  for(const m of incoming){
-   const original=m.title;let i=1;
-   while(titles.has(m.title))m.title=original.slice(0,150)+' (imported'+(i>1?' '+i:'')+')',i++;
-   titles.add(m.title);
-   const k=storageKey+m.id;
-   if(localStorage.getItem(k)!==null)throw Error('Unexpected key');
-   localStorage.setItem(k,JSON.stringify(m));installed.push(k)
+ const ok=test=>{if(!test)throw Error('Invalid library')};
+ const validated=page=>validate({app:'Mindleaf',version:1,map:clone(page)});
+ if(data?.app==='Mindleaf'&&[2,3].includes(data.version)&&data.kind==='library'){
+  ok(Array.isArray(data.maps)&&data.maps.length&&data.maps.length<=3000);
+  const active=Math.max(0,data.maps.findIndex(f=>f.id===data.active));
+  if(data.version===2)return {incoming:data.maps.map(m=>wrapFile(validated(m))),active,dirs:[]};
+  const folderMap=new Map(),dirs=[];
+  ok(Array.isArray(data.folders)&&data.folders.length<=5000);
+  for(const d of data.folders){
+   ok(validKey(d.id)&&!folderMap.has(d.id)&&typeof d.name==='string'&&d.name.length<=80&&cleanText(d.name));
+   const matching=[...folders,...dirs].find(f=>canonical(f.name)===canonical(d.name));
+   const dest=matching||{id:uid(),name:cleanText(d.name)};
+   if(!matching)dirs.push(dest);
+   folderMap.set(d.id,dest.id)
   }
+  const incoming=data.maps.map(f=>{
+   ok(typeof f.title==='string'&&f.title.length<=200&&Array.isArray(f.pages)&&f.pages.length>0&&f.pages.length<=3000);
+   ok(f.folderId===''||folderMap.has(f.folderId));
+   ok(Array.isArray(f.tags)&&f.tags.length<=5&&f.tags.every(t=>typeof t==='string'&&t.length<=40&&cleanText(t)));
+   ok(new Set(f.tags.map(canonical)).size===f.tags.length);
+   const index=Math.max(0,f.pages.findIndex(p=>p.id===f.activePage));
+   const pages=f.pages.map(p=>{ok(!p.template||Object.hasOwn(templateNames,p.template));return validated(p)});
+   return {id:uid(),title:f.title,updated:Date.now(),folderId:folderMap.get(f.folderId)||'',tags:f.tags.map(cleanText),activePage:pages[index].id,pages}
+  });
+  return {incoming,active,dirs}
+ }
+ return {incoming:[wrapFile(validate(clone(data)))],active:0,dirs:[]}
+}
+function restoreCopies({incoming,active,dirs}){
+ const installed=[],existing=maps.slice();
+ try{
+  for(const f of incoming){
+   if(existing.some(x=>canonical(x.title)===canonical(f.title)))f.title=uniqueName(f.title,'imported',existing);
+   existing.push(f);
+   const k=storageKey+f.id;
+   if(localStorage.getItem(k)!==null)throw Error('Unexpected key');
+   localStorage.setItem(k,JSON.stringify(f));installed.push(k)
+  }
+  if(dirs.length)localStorage.setItem(folderKey,JSON.stringify([...folders,...dirs]))
  }catch{
   installed.forEach(k=>{try{localStorage.removeItem(k)}catch{}});
   const error=$('#importProblem');
   if(error){error.hidden=false;error.textContent='This browser has too little storage to restore all the maps. Keep the file and try another browser.'}
   return false
  }
- maps=[...incoming,...maps];openMap(incoming[active]);queueBackup();
+ folders=[...folders,...dirs];maps=[...incoming,...maps];openMap(incoming[active]);queueBackup();
  snack('Restored '+incoming.length+(incoming.length===1?' map':' maps')+' as new copies.')
 }
 function importReady(data){
- const {incoming,active}=readBackup(data);
- const sampleTitles=incoming.slice(0,5).map(m=>`<li>${esc(m.title)} · ${m.nodes.length-1} branches</li>`).join('');
- showDialog('Import maps',`<p>Import ${incoming.length} ${incoming.length>1?'maps':'map'} as new copies. Your current maps will stay in place.</p><ul class="importList">${sampleTitles}${incoming.length>5?'<li>And '+(incoming.length-5)+' more</li>':''}</ul><p class="small" id="importProblem" style="color:#a04138" hidden></p>`,'Import',()=>restoreCopies({incoming,active}))
+ const bundle=readBackup(data),{incoming}=bundle;
+ const sampleTitles=incoming.slice(0,5).map(f=>`<li>${esc(f.title)} · ${f.pages.length} ${f.pages.length===1?'page':'pages'}</li>`).join('');
+ showDialog('Import maps',`<p>Import ${incoming.length} ${incoming.length>1?'maps':'map'} as new copies. Your current maps will stay in place.</p><ul class="importList">${sampleTitles}${incoming.length>5?'<li>And '+(incoming.length-5)+' more</li>':''}</ul><p class="small" id="importProblem" style="color:#a04138" hidden></p>`,'Import',()=>restoreCopies(bundle))
 }
 let linkedFile=null,backupTimer,writing=false,writeAgain=false,backupMessage='',connectionKey=0;
 function fileStore(action,value){
@@ -1838,17 +2736,18 @@ function backupDialog(){
  <p class="small">Choose a new file in <b>Google Drive → My Drive → Mindleaf Backups</b> on your computer. After each edit, Mindleaf updates that file and Drive for desktop handles syncing.</p>
  ${linkedFile?`<p class="backupName">${esc(linkedFile.handle.name)}</p><div class="row"><button type="button" class="outline" data-act="resumeBackup">Resume</button><button type="button" data-act="linkFile">New file</button><button type="button" class="danger" data-act="stopBackup">Disconnect</button></div>`:'<button class="outline" type="button" data-act="linkFile">'+icon('drive')+' Choose backup file</button>'}`:
  '<p class="small">For automatic file backups, open Mindleaf in desktop Chrome or Edge on a computer with Google Drive for desktop.</p>';
- showDialog('Back up all maps',`<div class="backupBody"><p>Your ${number} ${number===1?'map':'maps'}, including branch notes, marks, and connections, will be stored in one editable file.</p>
- <button type="button" class="primary" data-act="downloadAll">${icon('download')} Download all maps</button>
- <p class="small">To back up manually, upload the downloaded JSON file to your private <a href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener noreferrer">Google Drive</a>. Keep personal backups out of public repositories.</p>
+ showDialog('Back up all maps',`<div class="backupBody"><p>Your ${number} ${number===1?'map':'maps'}, including all pages, folders, tags, branch notes, and drawings, will be stored in one editable file.</p>
+ <div class="backupBtns"><button type="button" class="primary" id="driveEntry">${icon("drive")} Google Drive</button>
+ <button type="button" class="outline" data-act="downloadAll">${icon('download')} Download all maps</button></div>
+ <p class="small">Connect to Google Drive to save or restore a dated backup. You can also upload a downloaded file to your private <a href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener noreferrer">Google Drive</a>. Keep personal backups out of public repositories.</p>
  ${automatic}<p class="small" id="backupMessage" aria-live="polite">${esc(backupMessage)}</p><hr>
- <button type="button" data-act="import">${icon('upload')} Import a backup</button></div>`)
+ <button type="button" data-act="import">${icon('upload')} Import a backup</button></div>`);
+ $('#driveEntry').onclick=driveDialog
 }
 function saveLibrary(){
  saveFile(new Blob([libraryText()],{type:'application/json'}),backupFilename());
  setBackupStatus('Backup downloaded. You can now upload this file to Google Drive.')
 }
-
 
 </script>
 <script>
@@ -1872,16 +2771,17 @@ function plainOutline(){
  if(notes.length){lines.push('','Loose notes');notes.forEach(l=>lines.push(l.label))}
  return lines.join('\n')
 }
-function cleanSVG(){
- const last=selected,source=from,studying=review;
- selected=from=null;review=false;
- render(true);const copy=svg.cloneNode(true);copy.id='artwork';
- // Unique path references keep printed lettering independent of the on-screen copy.
- for(const el of copy.querySelectorAll('path[id]'))el.id='paper-'+el.id;
- for(const text of copy.querySelectorAll('textPath'))text.setAttribute('href','#paper-'+text.getAttribute('href').slice(1));
- selected=last;from=source;review=studying;render();
- return rotatedOutput(copy)
+function pageArt(p){
+ return withPage(p,()=>{
+  const copy=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  copy.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  copy.innerHTML=mapMarkup(true);
+  for(const el of copy.querySelectorAll('path[id]'))el.id='paper-'+el.id;
+  for(const text of copy.querySelectorAll('textPath'))text.setAttribute('href','#paper-'+text.getAttribute('href').slice(1));
+  return {art:rotatedOutput(copy),portrait:exportPortrait()}
+ })
 }
+function cleanSVG(){return pageArt(map).art}
 let pageStyle=document.createElement('style');document.head.append(pageStyle);
 function printReady(){
  if(edit)finish();
@@ -1905,37 +2805,55 @@ async function raster(art,portrait,mime){
   if(!blob)throw Error('Could not create image');return blob
  }finally{URL.revokeObjectURL(url)}
 }
-// Embed the high resolution page as one JPEG XObject. Distances in the PDF are points.
-function pagePDF(jpeg,portrait){
- const [pw,ph]=portrait?[595.2756,841.8898]:[841.8898,595.2756],px=portrait?2480:3508,py=portrait?3508:2480;
+// Each page gets its own A4 MediaBox and embedded 300 dpi JPEG, in the file's display order.
+function pagesPDF(images){
  const parts=[],pos=[0];let len=0;
  function put(x){parts.push(x);len+=typeof x==='string'?x.length:x.size}
  const obj=(i,body)=>{pos[i]=len;put(i+' 0 obj\n'+body+'\nendobj\n')};
  put('%PDF-1.4\n');
  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
- obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
- obj(3,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Art 4 0 R >> >> /Contents 5 0 R >>`);
- pos[4]=len;put(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${px} /Height ${py} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.size} >>\nstream\n`);
- put(jpeg);put('\nendstream\nendobj\n');
- const content=`q\n${pw} 0 0 ${ph} 0 0 cm\n/Art Do\nQ\n`;
- obj(5,`<< /Length ${content.length} >>\nstream\n${content}endstream`);
- const xref=len;put('xref\n0 6\n0000000000 65535 f \n');
- for(let i=1;i<6;i++)put(String(pos[i]).padStart(10,'0')+' 00000 n \n');
- put(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+ obj(2,`<< /Type /Pages /Kids [${images.map((_,i)=>`${3*i+3} 0 R`).join(' ')}] /Count ${images.length} >>`);
+ images.forEach(({jpeg,portrait},i)=>{
+  const base=3*i+3,[pw,ph]=portrait?[595.2756,841.8898]:[841.8898,595.2756],px=portrait?2480:3508,py=portrait?3508:2480;
+  obj(base,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Art ${base+1} 0 R >> >> /Contents ${base+2} 0 R >>`);
+  pos[base+1]=len;put(`${base+1} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${px} /Height ${py} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.size} >>\nstream\n`);
+  put(jpeg);put('\nendstream\nendobj\n');
+  const content=`q\n${pw} 0 0 ${ph} 0 0 cm\n/Art Do\nQ\n`;
+  obj(base+2,`<< /Length ${content.length} >>\nstream\n${content}endstream`)
+ });
+ const xref=len;put(`xref\n0 ${pos.length}\n0000000000 65535 f \n`);
+ for(let i=1;i<pos.length;i++)put(String(pos[i]).padStart(10,'0')+' 00000 n \n');
+ put(`trailer\n<< /Size ${pos.length} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
  return new Blob(parts,{type:'application/pdf'})
 }
+let renderingPdf=false;
 async function exportMap(format){
  if(edit)finish();if(review){snack('Exit recall to export your work.');return}
- const name=map.title.replace(/[\\/:*?"<>|]/g,'-').slice(0,80)||'Mindleaf';
+ const full=format==='pdfAll'||format==='json';
+ const name=((full?book.title:map.title).replace(/[\\/:*?"<>|]/g,'-').slice(0,80)||'Mindleaf')+(!full&&book.pages.length>1?` - ${book.pages.indexOf(map)+1}`:'');
  if(format==='print'){printReady();window.print();return}
- if(format==='json'){saveFile(new Blob([JSON.stringify({app:'Mindleaf',version:1,map},null,2)],{type:'application/json'}),name+'.mindleaf.json');return}
+ if(format==='json'){
+  const single=packageMaps([book],book.id,folders.filter(f=>f.id===book.folderId));
+  saveFile(new Blob([JSON.stringify(single,null,2)],{type:'application/json'}),name+'.mindleaf.json');return
+ }
  if(format==='outline'){saveFile(new Blob(['\ufeff',plainOutline()],{type:'text/plain;charset=utf-8'}),name+'.txt');return}
+ if(renderingPdf){snack('An export is in progress.');return}
+ renderingPdf=true;
  try{
-  snack('Preparing your A4 page…',8000);
-  const pdf=format==='pdf',portrait=exportPortrait();
-  const blob=await raster(cleanSVG(),portrait,pdf?'image/jpeg':'image/png');
-  saveFile(pdf?pagePDF(blob,portrait):blob,name+'.'+format);snack(format.toUpperCase()+' ready')
- }catch(e){snack('Image export failed. Use Print and choose Save as PDF.',5400)}
+  if(format==='png'){
+   snack('Preparing your A4 page…',8000);
+   const result=pageArt(map);
+   saveFile(await raster(result.art,result.portrait,'image/png'),name+'.png');snack('PNG ready');return
+  }
+  const pages=clone(full?book.pages:[map]),images=[];
+  for(const p of pages){
+   snack(`Preparing PDF · Page ${images.length+1} of ${pages.length}`,8000);
+   const {art,portrait}=pageArt(p);
+   images.push({portrait,jpeg:await raster(art,portrait,'image/jpeg')})
+  }
+  saveFile(pagesPDF(images),name+'.pdf');snack('PDF ready')
+ }catch(e){snack('Image export failed. Use Print and choose Save as PDF for this page.',5400)}
+ finally{renderingPdf=false}
 }
 function validate(data){
  const bad=()=>{throw new Error('Choose a valid Mindleaf editable copy (.json).')};
@@ -1969,7 +2887,7 @@ function validate(data){
   else if(n.type==='sticker')ok(coord(n)&&num(n.angle)&&num(n.size,4,300)&&Object.hasOwn(stampNames,n.name));
   else ok(coord(n)&&checkText(n.label,300));
  }
- m.id=uid();m.updated=Date.now();return m
+ m.id=uid();m.updated=Date.now();m.template=pageKind(m);return m
 }
 $('#file').addEventListener('change',async e=>{
  const file=e.target.files?.[0];if(!file)return;e.target.value='';
@@ -1978,7 +2896,7 @@ $('#file').addEventListener('change',async e=>{
   importReady(JSON.parse(await file.text()))
  }catch{snack('Could not read this file. Choose a Mindleaf editable copy (.json).',5500)}
 });
-readMaps();openMap(map);loadDestination();
+readMaps();openMap(book);loadDestination();
 Promise.allSettled([document.fonts.load('400 30px Leafscript'),document.fonts.load('700 36px Leafscript'),document.fonts.load('700 15px Manrope')]).then(()=>{penWidthCache.clear();if(!edit)render()});
 
 </script>
