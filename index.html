@@ -111,7 +111,6 @@ hr{border:0;border-top:1px solid var(--line);margin:6px 4px}
 #context button,#editor button{min-width:34px;height:34px;border-radius:7px}
 #context .icon{width:18px;height:18px}
 #context .divider{height:18px;margin:0 3px}
-#context .noteText{position:absolute;top:calc(100% + 6px);left:0;max-height:135px;overflow:auto;white-space:pre-wrap;font-size:.875rem;line-height:1.45;width:100%;display:block;padding:10px 13px;cursor:pointer;overflow-wrap:anywhere;user-select:text;touch-action:pan-y}
 #plusTip{position:absolute;z-index:2;transform:translate(-50%,-50%)}
 #plusTip button{width:26px;height:26px;min-width:26px;box-shadow:0 2px 7px #1a372836;border-radius:50%;background:var(--green);border:2px solid white;color:#fff}
 #plusTip button:hover{background:#0a3c24;transform:scale(1.1)}
@@ -195,7 +194,6 @@ dialog .options{display:flex;gap:6px;border-radius:10px;padding:4px;background:#
  #print{display:block!important}
  #print svg{display:block;width:100%;height:auto;print-color-adjust:exact}
 }
-#context:not(.below) .noteText{top:auto;bottom:calc(100% + 6px)}
 #plusTip button{touch-action:none}
 @media(min-width:600px) and (max-width:724px) and (max-height:545px){
  #colors button.swatch{width:23px;min-width:23px;height:23px}#colors{gap:0}
@@ -447,14 +445,11 @@ dialog.pagesDialog,dialog.newDialog{width:min(650px,95vw);max-height:94dvh}
 #context [data-act=bigger],#context [data-act=smaller]{font-size:16px;color:var(--green)}
 #context button{width:37px;height:36px}
 #context [data-act=format]{font-size:16px}
-#context [data-act=note]:has(~.noteText){color:var(--green);background:var(--lite)}
-#context .noteText{width:100%;overflow-wrap:anywhere}
 .typeButtons{display:flex;gap:5px}
 .typeButtons button{height:33px;flex:1;border:1px solid var(--line);font-size:17px}
 .typeButtons [data-type=italic]{font:italic 20px Georgia,serif}
 .typeButtons [data-type=underline]{text-decoration:underline;text-underline-offset:3px;font-weight:400}
 .formatBox .typeButtons [aria-pressed=true]{outline:none;background:var(--lite);color:var(--green);border-color:#9ebead}
-.formatBox .moreOptions{border-top:1px solid var(--line);border-radius:0;height:33px;padding-top:6px;color:var(--green);font-size:13px}
 .formatBox select{min-width:0}
 .formatBox{min-width:0}
 body[data-tool=lasso] :is(#stage,#drawing,#drawing [data-id]){cursor:crosshair}
@@ -475,6 +470,56 @@ body[data-tool=lasso] :is(#stage,#drawing,#drawing [data-id]){cursor:crosshair}
 @media(max-width:950px){.pagesLabel{display:none}#docMenu{min-width:0;overflow:hidden}}
 @media(max-width:540px){.pageStepper button{min-width:25px}#pageNum{font-size:12px}#context button{min-width:0;width:min(38px,calc((100vw - 54px)/5));max-width:38px;padding:0}#docMenu span{max-width:17vw}}
 @media(max-width:380px){header #history button{width:24px;min-width:24px} .pageStepper button{min-width:22px}}
+
+/* Text box handles stay a usable size at any zoom. */
+#boxTools{position:absolute;z-index:3;pointer-events:none}
+#boxTools button{position:absolute;pointer-events:auto;touch-action:none;min-width:0;width:26px;height:26px;padding:0;border:none;transform:translate(-50%,-50%)}
+#boxTools .gripBox{background:transparent}
+.gripBox:after{content:'';display:block;width:10px;height:10px;border-radius:3px;background:#fff;border:1.8px solid var(--green);box-shadow:0 1px 3px #164d3440}
+.gripBox:hover:after,.gripBox:active:after{background:var(--lite)}
+.gripBox.nw{top:0;left:0;cursor:nwse-resize}
+.gripBox.se{top:100%;left:100%;cursor:nwse-resize}
+.gripBox.e{top:50%;left:100%;cursor:ew-resize}
+.gripBox.s{top:100%;left:50%;cursor:ns-resize}
+.gripBox.e:after{height:17px;width:6px;border-radius:4px}
+.gripBox.s:after{width:17px;height:6px;border-radius:4px}
+#boxTools.short .e,#boxTools.narrow .s{display:none}
+#boxTools.short [data-act=readBox]{top:-9px}
+#boxTools.narrow [data-act=readBox]{right:-11px}
+#boxTools [data-act=readBox]{right:0;top:0;background:white;border:1px solid #c3d8c8;color:var(--green);border-radius:50%;box-shadow:var(--shade);width:30px;height:30px}
+#boxTools.overflowing [data-act=readBox],#boxTools [data-act=readBox]:hover{background:var(--green);color:white;border:2px solid white}
+#boxTools .icon{width:17px;height:17px}
+#context{width:max-content;max-width:calc(100vw - 16px)}
+#context button{min-width:0;flex-shrink:1}
+#context [data-act=extra]{color:#395546}
+#context button.active{color:var(--green);background:var(--lite)}
+#label{overflow-wrap:anywhere}
+#notePreview{display:flex;flex-direction:column;position:fixed;z-index:4;align-items:stretch;padding:7px 6px 13px;box-shadow:var(--pop);border-radius:12px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow:hidden}
+.previewHead{display:flex;align-items:center;gap:3px;padding:0 2px 4px 8px;font-size:13px;color:var(--green)}
+.previewHead strong{margin-right:auto}
+.previewHead button{min-width:30px;width:30px;height:28px}
+.previewHead .icon{width:17px;height:17px}
+#previewBody,.readerBody{white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;overscroll-behavior:contain;user-select:text;-webkit-user-select:text;cursor:text;touch-action:pan-y}
+#previewBody{font-size:14px;line-height:1.55;padding:1px 10px 1px 8px;min-height:0;flex:1;scrollbar-width:thin}
+.grip{position:absolute;right:0;bottom:0;width:26px;height:26px;cursor:nwse-resize;touch-action:none;user-select:none}
+.grip:before{content:'';position:absolute;bottom:6px;right:6px;width:12px;height:12px;background:linear-gradient(135deg,transparent 40%,#688a78 41% 48%,transparent 49% 63%,#688a78 64% 71%,transparent 72%)}
+dialog.noteWindow{width:min(610px,94vw);height:min(520px,78dvh);min-height:min(240px,90dvh);max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);padding:20px 23px 24px;overflow:hidden;border-radius:16px}
+dialog.noteWindow.sized:not(.maximized){position:fixed;margin:0;inset:auto}
+dialog.noteWindow.maximized{width:calc(100vw - 24px)!important;height:calc(100dvh - 24px)!important;inset:0!important;margin:auto!important}
+.noteWindow #modalForm{height:100%;display:flex;flex-direction:column;gap:12px}
+.noteWindow .heading{gap:2px;margin:0}
+.noteWindow .heading h2{margin-right:auto;font-size:1.2rem}
+.noteWindow .heading .maximize{order:1}
+.noteWindow .heading [data-act=cancel]{order:2}
+.noteWindow .noteTopic{font-size:.93rem;color:#486253;overflow:auto;max-height:14%;overflow-wrap:anywhere;white-space:pre-wrap}
+.noteWindow .readerBody,.noteWindow textarea{flex:1;min-height:0;line-height:1.65;font-size:16px;resize:none}
+.noteWindow .readerBody{padding:8px 12px 8px 1px;outline:none;border-top:1px solid var(--line)}
+.noteWindow .actions,.noteWindow p{margin:0}
+.noteWindow .actions{flex-wrap:nowrap}
+.noteWindow .actions button{padding:0 12px}
+.noteWindow .small{font-size:12px}
+@media(max-width:500px){.noteWindow .heading h2{font-size:17px}dialog.noteWindow{padding:14px 14px 22px}#context button{width:min(37px,calc((100vw - 46px)/8))}}
+@media(max-height:420px){.noteWindow p.small{display:none}.noteWindow #modalForm{gap:6px}}
 
 </style>
 </head>
@@ -501,10 +546,26 @@ body[data-tool=lasso] :is(#stage,#drawing,#drawing [data-id]){cursor:crosshair}
     <svg id="drawing" xmlns="http://www.w3.org/2000/svg" aria-label="Mind map" role="group"></svg>
   </div>
   <div id="plusTip" hidden><button data-act="child" aria-label="Add child branch" data-tip="Add child   Tab"><i data-icon="plus"></i></button></div>
+  <div id="boxTools" hidden>
+    <button class="gripBox nw" data-resize="nw" title="Resize box" aria-label="Resize from top left"></button>
+    <button class="gripBox e" data-resize="e" title="Change width" aria-label="Resize width"></button>
+    <button class="gripBox s" data-resize="s" title="Change height" aria-label="Resize height"></button>
+    <button class="gripBox se" data-resize="se" title="Resize box" aria-label="Resize from bottom right"></button>
+    <button data-act="readBox" aria-label="Read full text" data-tip="Read full text"><i data-icon="read"></i></button>
+  </div>
+  <aside id="notePreview" class="surface" aria-label="Branch note preview" hidden>
+   <div class="previewHead"><strong>Note</strong>
+    <button data-act="note" aria-label="Edit branch note" title="Edit note"><i data-icon="pen"></i></button>
+    <button data-act="readBox" aria-label="Open note reader" title="Open reader"><i data-icon="fit"></i></button>
+   </div>
+   <div id="previewBody" tabindex="0"></div>
+   <span id="previewGrip" class="grip" title="Drag to resize"></span>
+  </aside>
   <div id="context" class="surface" hidden></div>
   <div id="editor" class="surface" hidden>
     <textarea rows="1" id="label" autocomplete="off" spellcheck="true" aria-label="Edit label"></textarea>
-    <button class="primary" data-act="commit" aria-label="Done"><i data-icon="check"></i></button>
+    <button id="expandText" data-act="expandText" aria-label="Open full editor" title="Open full editor" hidden><i data-icon="fit"></i></button>
+    <button class="primary" data-act="commit" aria-label="Done" title="Done (Ctrl/⌘ + Enter)"><i data-icon="check"></i></button>
   </div>
 </main>
 <aside id="tools" class="surface" aria-label="Drawing tools"></aside>
@@ -537,6 +598,9 @@ body[data-tool=lasso] :is(#stage,#drawing,#drawing [data-id]){cursor:crosshair}
 const $ = s=>document.querySelector(s), $$ = s=>[...document.querySelectorAll(s)];
 const esc = v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ic={
+ read:'M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1Zm0 0v14',
+ under:'M5 6h14M7 10v7h11m-4-4 4 4-4 4',
+ autoHeight:'M4 3h16M4 21h16M12 6v12M8 10l4-4 4 4M8 14l4 4 4-4',
  square:'M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2Z',
  lasso:'M4.7 15.2C-.6 10 3.3 3.6 11.7 3.6c12.7 0 13.2 14 1.3 14-1.3 0-2.5-.1-3.5-.4M9.4 16.2a2.6 2.6 0 1 1-5.2 0 2.6 2.6 0 0 1 5.2 0ZM8 18.6c.6 2.6 3.7 3.1 5.7 2.3',
  prevPg:'M15 5l-7 7 7 7',nextPg:'M9 5l7 7-7 7', library:'M4 4v16M8 4v16M13 5l4-1 4 15-4 1z',
@@ -760,12 +824,12 @@ function arrange(m,reset=false){
   list.forEach(a=>{place(a,1,height(a));yy+=.45*gap});
  }
 }
-function slot(n,parent){
+function slot(n,parent,preserve=false){
  if(!map.fixed){arrange(map);return}
  const siblings=kids(parent.id).filter(s=>s!==n),main=parent.id==='r';
  let best=Infinity,choice,dir=n.side||Math.sign(parent.x-get(parent.parent).x)||1;
  // If a new level starts at the paper edge, shorten the path to the fork.
- if(!main&&!siblings.length){
+ if(!preserve&&!main&&!siblings.length){
   const ancestry=[parent];let p=parent;
   while(p.parent!=='r'){p=get(p.parent);ancestry.unshift(p)}
   const r=root(),edge=dir>0?W-32:32,free=(edge-parent.x)*dir;
@@ -876,11 +940,11 @@ function branch(n,a,level,hidden=false,clean=false){
  const fine=map.template==='ink';
  const main=level===1,sw=n.color,cc=n.textInk||(main?tint(sw,.8):ink);
  const width=(fine?(main?3.7:2.2):(main?15:level===2?4.3:3.2))*(n.weight||3)/3;
- const label=hidden?'•••':n.label.trim().replace(/\s+/g,' ')||'…';
+ const label=hidden?'•••':n.label.trim().replace(/[^\S\n]+/g,' ')||'…';
  const fs=(main?38:level===2?28.5:25)*(n.font||1)*typeScale(n),tw=penWidth(label,main,n)*fs;
  let p=curve(a,n,level);
  const dir=p[3].x>=p[0].x?1:-1;
- const long=!hidden&&(n.textSide||tw>dist(p[0],p[3])*(main?.69:.84)||Math.abs(p[0].x-p[3].x)<52||label.length>22);
+ const long=!hidden&&(label.includes('\n')||n.textSide||tw>dist(p[0],p[3])*(main?.69:.84)||Math.abs(p[0].x-p[3].x)<52||label.length>22);
  if(long)p=phraseCurve(p,main);
  const ar=sampleCurve(p,width),len=ar.len,sel=(selected===n.id||from===n.id)&&!review;
  const d=path(p),flip=dir<0?path([...p].reverse()):d;
@@ -922,6 +986,87 @@ function strokeD(points){
 function selection(b){
  return `<rect x="${b.x-b.w/2-6}" y="${b.y-b.h/2-6}" width="${b.w+12}" height="${b.h+12}" rx="7" fill="none" stroke="#447c65" stroke-dasharray="5 5" stroke-width="1.7"/>`
 }
+// Keep the full text on the object. Only lay out the visible lines plus one for overflow.
+function flowLines(o,width,fs,limit){
+ const lines=[],fits=s=>measure(s,fs,false,o)<=width;
+ for(const para of o.label.split('\n')){
+  let line='';
+  for(const match of para.matchAll(/\S+/gu)){
+   const word=match[0];
+   if(line&&fits(line+' '+word)){line+=' '+word;continue}
+   if(line){lines.push(line);line='';if(lines.length>=limit)return lines}
+   if(word.length<2048&&fits(word)){line=word;continue}
+   // A URL or a word without spaces can wrap over as many rows as it needs.
+   for(const part of word.matchAll(/\P{M}\p{M}*|\p{M}+/gu)){
+    const ch=part[0];
+    if(line&&!fits(line+ch)){lines.push(line);line='';if(lines.length>=limit)return lines}
+    line+=ch
+   }
+  }
+  lines.push(line);if(lines.length>=limit)break
+ }
+ return lines
+}
+function boxLayout(o){
+ const sticky=o.type==='sticky',fs=(o.size||26)*typeScale(o),step=fs*leading(o);
+ const px=sticky?16:5,py=sticky?16:5;
+ const minW=Math.max(78,Math.ceil(fs+2*px+6)),minH=Math.ceil(Math.max(fs,step)+2*py);
+ const w=clamp(o.boxW||(sticky?218:333),minW,W-16);
+ const maxH=clamp(o.boxH||(o.fitAll?H-16:Math.max(320,H*.55)),minH,H-16);
+ const rows=Math.max(1,Math.floor((maxH-2*py-Math.max(0,fs-step)+.001)/step));
+ const lines=flowLines(o,w-2*px,fs,rows+1);
+ const overflow=lines.length>rows;
+ if(overflow){
+  lines.length=rows;
+  const chars=Array.from(lines[rows-1]);
+  while(chars.length&&measure(chars.join('')+'…',fs,false,o)>w-2*px)chars.pop();
+  lines[rows-1]=chars.join('').trimEnd()+'…'
+ }
+ const h=o.boxH?maxH:Math.min(maxH,Math.ceil(lines.length*step+2*py+Math.max(0,fs-step)));
+ const width=o.boxW||sticky?w:Math.min(w,Math.max(minW,...lines.map(s=>measure(s,fs,false,o)+2*px)));
+ return {x:clamp(o.x,width/2+8,W-width/2-8),y:clamp(o.y,h/2+8,H-h/2-8),w:width,h,lines,fs,step,overflow,minW,minH}
+}
+function drawBox(o,b){
+ const {x,y,w,h,lines,fs,step}=b;
+ let s=hit(x,y,w,h);
+ if(o.type==='sticky'){
+  s+=`<g transform="translate(${x-w/2} ${y-h/2})"><path d="M0 0 ${w} -1 ${w} ${h-16} ${w-17} ${h} 1 ${h+1}Z" fill="#fff0ac" stroke="#e5cf79"/><path d="M${w-17} ${h}v-16h17Z" fill="#e4c864"/></g>`
+ }
+ lines.forEach((l,i)=>{
+  if(!l)return;
+  const ty=y+(i-(lines.length-1)/2)*step+fs*.32;
+  if(o.mark)s+=`<g transform="translate(${x} ${ty})">${markerLine(measure(l,fs,false,o),-fs*.18,fs,o.marker||'#ffe176')}</g>`;
+  s+=txt(x,ty,l,fs,false,o.textInk||o.color,'',o)
+ });
+ return s
+}
+const boxObject=n=>n?.type==='sticky'||n?.type==='text';
+function resizeBox(d,p){
+ const n=get(d.id),b=d.box,dx=p.x-d.p.x,dy=p.y-d.p.y;
+ const left=b.x-b.w/2,top=b.y-b.h/2,right=left+b.w,bottom=top+b.h;
+ const back=d.edge==='nw';
+ if(d.edge!=='s'){
+  n.boxW=clamp(b.w+(back?-dx:dx),b.minW,back?right-8:W-left-8);
+  n.x=back?right-n.boxW/2:left+n.boxW/2
+ }
+ if(d.edge!=='e'){
+  n.boxH=clamp(b.h+(back?-dy:dy),b.minH,back?bottom-8:H-top-8);
+  n.y=back?bottom-n.boxH/2:top+n.boxH/2
+ }else if(!n.boxH)n.y=top+boxLayout(n).h/2;
+ keepInside(n)
+}
+function showBoxTools(b){
+ const p=toScreen(b.x,b.y);
+ boxTools.hidden=false;
+ Object.assign(boxTools.style,{width:b.w*scale+'px',height:b.h*scale+'px',left:p.x+'px',top:p.y+'px',
+  transform:'translate(-50%,-50%) rotate('+rotation()+'deg)'});
+ boxTools.classList.toggle('overflowing',b.overflow);
+
+ boxTools.classList.toggle('short',b.h*scale<46);
+ boxTools.classList.toggle('narrow',b.w*scale<54);
+ const read=boxTools.querySelector('[data-act=readBox]');
+ read.style.transform='translate(50%,-50%) rotate('+(-rotation())+'deg)'
+}
 function item(o){
  let s='',b,sel=o.id===selected&&!review;
  if(o.type==='pen'){
@@ -947,24 +1092,19 @@ function item(o){
   const d='M'+xy(start)+'Q'+xy(ctl)+' '+xy(end);
   s=`<path d="${d}" stroke="${sel?o.color:'transparent'}" opacity=".16" fill="none" stroke-width="20"/><path d="${d}" stroke="${o.color}" stroke-width="${o.weight}" fill="none" stroke-linecap="round" stroke-dasharray="5 8"/><path d="M-14 -6 0 0 -14 6" transform="translate(${xy(end)}) rotate(${ang})" fill="none" stroke="${o.color}" stroke-width="${o.weight}" stroke-linecap="round" stroke-linejoin="round"/>`;
   if(o.label){
-   let w=measure(o.label,24*typeScale(o),true,o)+16;
-   s+=`<rect x="${b.x-w/2}" y="${b.y-15}" width="${w}" height="30" rx="9" fill="${o.mark?o.marker||'#ffe176':'#fffefa'}"/>`+txt(b.x,b.y+7,o.label,24*typeScale(o),true,o.textInk||o.color,'',o);
-   b.w=w
+   const fs=(o.size||24)*typeScale(o),step=fs*leading(o);
+   const lines=wrap(o.label,Math.min(420,W-56),fs,true,o);
+   b.w=Math.max(32,...lines.map(line=>measure(line,fs,true,o)+18));
+   b.h=(lines.length-1)*step+fs+9;
+   b.x=clamp(b.x,b.w/2+6,W-b.w/2-6);b.y=clamp(b.y,b.h/2+6,H-b.h/2-6);
+   s+=`<rect x="${b.x-b.w/2}" y="${b.y-b.h/2}" width="${b.w}" height="${b.h}" rx="9" fill="${o.mark?o.marker||'#ffe176':'#fffefa'}"/>`;
+   lines.forEach((line,i)=>s+=txt(b.x,b.y+(i-(lines.length-1)/2)*step+fs*.3,line,fs,true,o.textInk||o.color,'',o))
   }
  }else{
-  const sticky=o.type==='sticky',fs=(o.size||26)*typeScale(o),lines=wrap(o.label,sticky?187:323,fs,false,o);
-  const h=lines.length*fs*leading(o)+(sticky?32:0),w=sticky?218:Math.max(...lines.map(l=>measure(l,fs,false,o)))+6;
-  b={x:o.x,y:o.y,w,h};
-  s=hit(o.x,o.y,w,h);
-  if(sticky)s+=`<g transform="translate(${o.x-w/2} ${o.y-h/2})"><path d="M0 0 218 -2 218 ${h-16} 201 ${h} 1 ${h+2}Z" fill="#fff0ac" stroke="#e5cf79" stroke-width="1"/><path d="M201 ${h}v-16h17Z" fill="#e4c864"/></g>`;
-  lines.forEach((l,i)=>{
-   const y=o.y+(i-(lines.length-1)/2)*fs*leading(o)+fs*.32;
-   if(o.mark)s+='<g transform="translate('+o.x+' '+y+')">'+markerLine(measure(l,fs,false,o),-fs*.18,fs,o.marker||'#ffe176')+'</g>';
-   s+=txt(o.x,y,l,fs,false,o.textInk||o.color,'',o)
-  })
+  b=boxLayout(o);s=drawBox(o,b)
  }
  boxes[o.id]=b;
- return handle(o.id,s+(sel&&o.type!=='link'?selection(b):''),o.label||o.name||o.type)
+ return handle(o.id,s+(sel&&o.type!=='link'?selection(b):''),o.label?.slice(0,240)||o.name||o.type)
 }
 function mapMarkup(clean=false){
  [W,H]=dims(map);boxes={};labelStrips=[];
@@ -1032,6 +1172,7 @@ function penWidth(text,bold,n){
  penWidthCache.set(key,w);return w
 }
 function phraseLines(label,available,fs,bold,n){
+ if(label.includes('\n'))return label.split('\n').flatMap(part=>part.trim()?phraseLines(part.trim(),available,fs,bold,n):['']);
  const lines=[],limit=available/fs;
  let current='';
  for(const word of label.split(/\s+/)){
@@ -1076,7 +1217,7 @@ function curvedPhrase(n,p,ar,main,level,label,dir,width,cc,hidden,cap=99){
  const size=(main?34:level===2?26:23)*(n.font||1)*typeScale(n);
  const margin=Math.min(11,ar.len*.045),start=outsideHub(ar,main)+margin+(!main&&kids(n.parent).length>1?Math.min(ar.len*.12,27):0);
  const usable=Math.max(3,ar.len-start-margin);
- const target=clamp(Math.ceil(Math.sqrt(penWidth(label,main,n)*size/usable)*1.37),1,6);
+ const target=Math.max(label.split('\n').length,clamp(Math.ceil(Math.sqrt(penWidth(label,main,n)*size/usable)*1.37),1,6));
  let fs=Math.min(cap,size,(main?29:25)*(n.font||1)*typeScale(n));
  const fitLimit=Math.min(145,Math.max(main?81:60,usable*.4,Math.sqrt(label.length)*8));
  let lines,avail=usable*.94;
@@ -1595,7 +1736,7 @@ function floatPosition(w,h,area,anchor,avoid=[],panel=false){
  return candidates.sort((a,b)=>a.score-b.score)[0]
 }
 function placePanel(area){
- const anchor=context.querySelector('[data-act="format"]')||context;
+ const anchor=context.querySelector(activePopup==='extra'?'[data-act=extra]':'[data-act=format]')||context;
  const safe=floatSpace(),w=Math.min(+popup.dataset.width,safe.right-safe.left);
  popup.style.width=w+'px';
  const h=popup.scrollHeight+2;
@@ -1604,7 +1745,7 @@ function placePanel(area){
 }
 let contextSource='';
 function positionUI(){
- context.hidden=tip.hidden=true;
+ context.hidden=tip.hidden=preview.hidden=boxTools.hidden=true;
  if(!map)return;
  if(edit){
   const b=boxes[edit.id];if(!b)return;
@@ -1619,36 +1760,36 @@ function positionUI(){
  }
  let s='';
  if(!['pen','sticker'].includes(n.type))s+='<button data-act="format" data-tip="Text styles and colors" aria-label="Text styles and colors">Aa</button>';
+ const sizes='<button data-act="bigger" data-tip="Larger lettering" aria-label="Larger lettering">A+</button>'+
+  '<button data-act="smaller" data-tip="Smaller lettering" aria-label="Smaller lettering">A−</button>';
  if(isBranch){
-  s+=button('note','note',n.note?'Edit note':'Add note')+
-   '<button data-act="bigger" data-tip="Larger lettering" aria-label="Larger lettering">A+</button>'+
-   '<button data-act="smaller" data-tip="Smaller lettering" aria-label="Smaller lettering">A−</button>'+
-   button('linkFrom','connect','Connect to');
+  s+=button('note','note',n.note?'Edit note':'Add note',n.note?'class="active"':'')+sizes+
+   button('linkFrom','connect','Connect to')+
+   (n.parent?button('duplicateBranch','copy','Duplicate')+button('reattach','under','Move under'):'')+
+   button('extra','more','More options')
  }else{
-  if(n.type==='link')s+=button('reverse','move','Reverse connection');
-  else if(n.type!=='pen')s+=button('shrink','minus','Smaller')+button('grow','plus','Larger')+button('duplicateItem','copy','Duplicate');
+  if(n.type==='link')s+=sizes+button('reverse','move','Reverse connection');
+  else if(boxObject(n))s+=sizes+button('duplicateItem','copy','Duplicate')+button('fitText','autoHeight','Fit height to text');
+  else if(n.type==='sticker')s+=button('shrink','minus','Smaller')+button('grow','plus','Larger')+button('duplicateItem','copy','Duplicate');
   s+=bar+button('delete','trash','Delete   Del','class="danger"')
  }
- if(n.note)s+=`<div class="noteText surface" data-act="note">${esc(n.note)}</div>`;
  if(contextSource!==s){context.innerHTML=s;contextSource=s}
  context.hidden=false;
  if(isBranch&&b.tip){
   const tp=toScreen(b.tip.x,b.tip.y);
   tip.hidden=false;tip.style.left=tp.x+'px';tip.style.top=tp.y+'px'
  }
- const note=context.querySelector('.noteText');
- if(note)note.hidden=panel;
- let extra=note&&!panel?note.offsetHeight+6:0;
- const locate=()=>floatPosition(context.offsetWidth,context.offsetHeight+extra,area,area,tip.hidden?[]:[tip.getBoundingClientRect()]);
- let pos=locate();
- if(extra&&overlap(area,{left:pos.x,top:pos.y,right:pos.x+context.offsetWidth,bottom:pos.y+pos.height})){
-  note.hidden=true;extra=0;pos=locate()
+ const avoid=tip.hidden?[]:[tip.getBoundingClientRect()];
+ if(boxObject(n)&&!panel){
+  showBoxTools(b);
+  avoid.push(boxTools.querySelector('[data-act=readBox]').getBoundingClientRect());
+  area.left-=10;area.right+=10;area.top-=10;area.bottom+=10
  }
- const below=pos.side!=='top';
- context.classList.toggle('below',below);
+ const pos=floatPosition(context.offsetWidth,context.offsetHeight,area,area,avoid);
  context.style.left=pos.x-r.left+'px';
- context.style.top=pos.y-r.top+(below?0:extra)+'px';
- if(panel)placePanel(area)
+ context.style.top=pos.y-r.top+'px';
+ if(panel)placePanel(area);
+ else if(n.note)placeNotePreview(n,area)
 }
 function controls(){
  document.body.dataset.tool=tool;
@@ -1669,7 +1810,7 @@ function controls(){
  `<button class="swatch rainbow ${palette.includes(col)?'':'active'}" data-act="custom" aria-label="Custom color" data-tip="Custom color"></button>`+bar+
  `<button data-act="weight" aria-label="Line width" data-tip="Line width">${icon('weight',Math.min(7,wt))}${icon('chev')}</button>`;
  historyButtons();
- let message=lassoIds.size?lassoIds.size+' selected · Drag to move':({lasso:'Draw a loop around items',branch:'Select an idea to add a branch',connect:from?'Select a second idea':'Select the first idea',reparent:'Select a new parent idea',pen:'Draw on the page',text:'Click to place text',sticky:'Click to place a sticky note',sticker:'Click to place a doodle',eraser:'Click a mark or branch to erase it',pan:'Drag to move the page'})[tool];
+ let message=lassoIds.size?lassoIds.size+' selected · Drag to move':({lasso:'Draw a loop around items',branch:'Select an idea to add a branch',connect:from?'Select a second idea':'Select the first idea',duplicate:'Choose a parent for the copy',reparent:'Select a new parent idea',pen:'Draw on the page',text:'Click to place text',sticky:'Click to place a sticky note',sticker:'Click to place a doodle',eraser:'Click a mark or branch to erase it',pan:'Drag to move the page'})[tool];
  guide.hidden=!message&&!review;
  if(review){
   let all=map.nodes.length-1,done=revealed.size;
@@ -1705,7 +1846,9 @@ function begin(id,before=null){
  if(n.type==='sticky'){noteDialog(n,true,before);return}
  edit={id,before:before||snapshot(),isNew:!!before};
  label.value=before?'':n.label||'';styleEditor(n);
- label.maxLength=n.id==='r'?86:n.type==='link'?45:n.type==='text'?180:sentenceLimit;
+ if(n.type==='text')label.removeAttribute('maxlength');
+ else label.maxLength=n.id==='r'?86:sentenceLimit;
+ $('#expandText').hidden=n.type!=='text';
  label.placeholder=n.id==='r'?'Central idea':n.type==='link'?'How are these related?':'Type an idea';
 
  editor.hidden=false;controls();render();fitEditor();label.focus({preventScroll:true});label.select()
@@ -1713,7 +1856,7 @@ function begin(id,before=null){
 label.addEventListener('input',fitEditor);
 function finish(commit=true){
  if(!edit)return;
- const {id,before,isNew}=edit,n=get(id),v=label.value.trim().replace(/\s+/g,' ').normalize('NFC');
+ const {id,before,isNew}=edit,n=get(id),v=label.value.trim().replace(/\r\n?/g,'\n').normalize('NFC');
  edit=null;editor.hidden=true;
  if(!commit||(isNew&&!v)){
   restore(before);selected=isNew?n.parent||null:id;
@@ -1759,6 +1902,7 @@ function addItem(o,editAfter=false){
 }
 function keepInside(n){
  if(!n||!['text','sticky','sticker'].includes(n.type))return;
+ if(boxObject(n)){const b=boxLayout(n);n.x=b.x;n.y=b.y;boxes[n.id]=b;return}
  item(n);const b=boxes[n.id];
  n.x=clamp(n.x,b.w/2+8,W-b.w/2-8);n.y=clamp(n.y,b.h/2+8,H-b.h/2-8)
 }
@@ -1849,15 +1993,49 @@ function moveSet(ids,dx,dy,base){
   if(a.parent==='r')a.side=a.x<root().x?-1:1;
  }
 }
+// Copy just the chosen tree and its internal connections. Never share node IDs or mutable data.
+function duplicateBranch(source,parent){
+ const originals=[...subtree(source.id)].map(get);
+ const subDepth=Math.max(...originals.map(n=>depth(n)))-depth(source);
+ if(depth(parent)+1+subDepth>26){snack('Choose a parent closer to the center.');return}
+ const ids=new Map(originals.map(n=>[n.id,uid()]));
+ const links=map.items.filter(i=>i.type==='link'&&ids.has(i.a)&&ids.has(i.b));
+ if(map.nodes.length+originals.length>1800||map.items.length+links.length>15000){
+  snack('This copy would exceed the page capacity.');return
+ }
+ const old=snapshot();
+ delete parent.fold;
+ for(const original of originals){
+  const copy=clone(original);
+  copy.id=ids.get(original.id);copy.parent=original===source?parent.id:ids.get(original.parent);
+  const target=get(copy.parent);
+  if(target.id==='r'){
+   const first=kids('r'),right=first.filter(n=>n.x>=target.x).length;
+   copy.side=right<=first.length-right?1:-1
+  }else delete copy.side;
+  if(map.fixed){
+   copy.x=target.x;copy.y=target.y;
+   slot(copy,target,true);
+   if(copy.x===target.x&&copy.y===target.y)copy.y=clamp(copy.y+(copy.y>H/2?-76:76),24,H-24)
+  }
+  map.nodes.push(copy)
+ }
+ for(const link of links)map.items.push({...clone(link),id:uid(),a:ids.get(link.a),b:ids.get(link.b)});
+ if(!map.fixed)arrange(map);
+ selected=ids.get(source.id);tool='select';from=null;pendingTap=null;record(old);
+ snack(originals.length===1?'Branch duplicated':'Branch and its children duplicated')
+}
 function join(id){
  if(!id||!get(id)||get(id).type){snack('Choose a branch or the central idea.');return}
  if(!from){from=id;render();controls();return}
+ if(tool==='duplicate'){duplicateBranch(get(from),get(id));return}
  if(id===from){snack('Choose a different idea.');return}
  if(tool==='reparent'){
   const m=get(from),parent=get(id);
   if(subtree(from).has(id)){snack('Choose an idea outside this branch.');return}
   if(depth(parent)>24){snack('Choose a branch closer to the center.');return}
   const old=snapshot();m.parent=id;delete parent.fold;
+  if(id==='r')m.side=m.x<root().x?-1:1;else delete m.side;
   if(!map.fixed)arrange(map);
   selected=m.id;from=null;tool='select';record(old);return
  }
@@ -1891,7 +2069,8 @@ function pinchVals(){
  const [a,b]=[...pointers.values()];return {d:dist(a,b),x:(a.x+b.x)/2,y:(a.y+b.y)/2-stage.offsetTop}
 }
 stage.addEventListener('pointerdown',e=>{
- if(e.target.closest('#editor,#context')||modal.open||e.button===2)return;
+ if(e.target.closest('#editor,#context,#notePreview,#boxTools [data-act]')||modal.open||e.button===2)return;
+ const handle=e.target.closest('[data-resize]');
  e.preventDefault();
  const onPlus=!!e.target.closest('#plusTip');
  const hitId=e.target.closest('[data-id]')?.dataset.id;
@@ -1902,6 +2081,10 @@ stage.addEventListener('pointerdown',e=>{
  stage.setPointerCapture(e.pointerId);
  if(pointers.size>=2){
   resetDrag();pinch={...pinchVals(),zoom,p:{...pan}};return
+ }
+ if(handle&&boxObject(get(selected))){
+  drag={kind:'box',id:selected,before:snapshot(),box:boxes[selected],edge:handle.dataset.resize,p,start:pt(e.clientX,e.clientY)};
+  pendingTap=null;return
  }
  if(onPlus&&n){drag={kind:'branch',id,p,start:pt(e.clientX,e.clientY)};return}
  if(spaceHeld||tool==='pan'||e.button===1){
@@ -1920,7 +2103,7 @@ stage.addEventListener('pointerdown',e=>{
  if(lassoIds.size){lassoIds.clear();controls();render()}
  if(tool==='pen'&&inside)drag={kind:'pen',points:[p],before:snapshot()};
  else if(tool==='eraser'&&inside){if(id)remove(id);return}
- else if(tool==='connect'||tool==='reparent'){join(id);return}
+ else if(['connect','reparent','duplicate'].includes(tool)){join(id);return}
  else if(tool==='branch'&&inside){
   if(!n||n.type){add('r',false,p);return}
   drag={kind:'branch',id,p,start:pt(e.clientX,e.clientY)}
@@ -1966,7 +2149,9 @@ stage.addEventListener('pointermove',e=>{
  let x=e.clientX-d.start.x,y=e.clientY-d.start.y;
  if(Math.hypot(x,y)<4&&!d.moved)return;
  d.moved=true;
- if(d.kind==='pan'||d.kind==='recall'){
+ if(d.kind==='box'){
+  resizeBox(d,p);render();showBoxTools(boxes[d.id])
+ }else if(d.kind==='pan'||d.kind==='recall'){
   document.body.classList.add('dragging');pan=pt(d.pan.x+x,d.pan.y+y);position()
  }else if(d.kind==='group'){
   document.body.classList.add('dragging');
@@ -1989,6 +2174,8 @@ stage.addEventListener('pointerup',e=>{
  const d=drag;drag=null;document.body.classList.remove('dragging');
  if(d.kind==='lasso'){
   d.points.push(point(e));endLasso(d.points)
+ }else if(d.kind==='box'){
+  if(d.moved){resizeBox(d,point(e));record(d.before)}else positionUI()
  }else if(d.kind==='group'){
   if(d.moved)record(d.before);else render()
  }else if(d.kind==='pen'){
@@ -2008,14 +2195,20 @@ stage.addEventListener('pointerup',e=>{
 });
 stage.addEventListener('pointercancel',e=>{pointers.delete(e.pointerId);pinch=null;resetDrag()});
 stage.addEventListener('wheel',e=>{
- if(e.target.closest('.noteText')||drag?.kind==='lasso')return;
+ if(e.target.closest('#editor,#notePreview')||drag?.kind==='lasso')return;
  e.preventDefault();
  zoomTo(zoom*Math.exp(-clamp(e.deltaY,-125,125)*(e.ctrlKey?.007:.0018)),e.clientX,e.clientY-stage.offsetTop)
 },{passive:false});
-window.addEventListener('resize',()=>{closePopup();position()});
+window.addEventListener('resize',()=>{
+ if(modal.open&&modal.classList.contains('noteWindow')){
+  modal.classList.remove('sized');modal.style.left=modal.style.top=''
+ }
+ closePopup();position()
+});
 document.addEventListener('keydown',e=>{
  if(e.isComposing||modal.open||e.target.matches('.formatBox input,.formatBox select,#rotationRange,#includeRotation')){if(e.key==='Escape')closePopup();return}
  const key=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
+ if(e.target.id==='previewBody'&&['arrowdown','arrowup','home','end','pageup','pagedown',' '].includes(key))return;
  if(mod&&!e.altKey&&!review&&!drag&&selected&&['b','i','u'].includes(key)){
   const n=get(selected),k={b:'bold',i:'italic',u:'underline'}[key];
   if(n&&!['pen','sticker'].includes(n.type)){
@@ -2027,9 +2220,9 @@ document.addEventListener('keydown',e=>{
  }
  if(edit){
   if(key==='escape'){e.preventDefault();finish(false)}
-  if(key==='tab'||key==='enter'){
+  if(key==='tab'||(mod&&key==='enter')){
    e.preventDefault();const id=edit.id;finish();
-   if(get(id)&&!get(id).type&&(key==='tab'||e.shiftKey))add(id,key==='enter'&&e.shiftKey)
+   if(key==='tab'&&get(id)&&!get(id).type)add(id,e.shiftKey)
   }return
  }
  if(key==='escape'){
@@ -2136,6 +2329,7 @@ function row(action,ico,caption,keys='',isOn=false,more=''){
 }
 function showDialog(heading,body,submit,callback,cancel,danger=false){
  closePopup();hideTip();if(modal.open)modal.close();
+ if(modal.classList.contains('noteWindow'))modal.removeAttribute('style');
  modal.className='';modal.scrollTop=0;
  modal.innerHTML=`<form id="modalForm"><div class="heading"><h2 id="modalTitle">${esc(heading)}</h2><button type="button" data-act="cancel" aria-label="Close">${icon('close')}</button></div>${body}${submit?`<div class="actions"><button type="button" data-act="cancel" class="outline">Cancel</button><button type="submit" class="primary ${danger?'danger':''}">${submit}</button></div>`:''}</form>`;
  modal.oncancel=e=>{e.preventDefault();closeDialog()};
@@ -2155,21 +2349,105 @@ modal.addEventListener('click',e=>{
  const r=modal.getBoundingClientRect();
  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeDialog()
 });
-function noteDialog(n,sticky=false,before=null){
- const old=before||snapshot();
- const value=(sticky?n.label:n.note)||'';
- showDialog(sticky?'Sticky note':'Branch note',`${sticky?'':'<p><b>'+esc(n.label)+'</b></p>'}<textarea aria-label="Note" name="note" maxlength="${sticky?240:8000}" autofocus placeholder="${sticky?'Jot down a loose idea…':'Add a quotation, page number, or your own reflection…'}">${esc(value)}</textarea><p class="small">${sticky?'This note appears on the printed page.':'Branch notes stay in your editable map and are hidden on paper.'}</p>`,sticky?'Place note':'Save note',v=>{
-  if(sticky&&!v.note.trim()){modal.querySelector('textarea').focus();return false}
-  if(sticky){n.label=v.note.trim().normalize('NFC');keepInside(n)}else n.note=v.note.trim().normalize('NFC');
+const preview=$('#notePreview'),boxTools=$('#boxTools');
+let previewSize=null,dialogSize=null;
+function placeNotePreview(n,area){
+ const body=$('#previewBody');
+ if(body.textContent!==n.note||preview.dataset.id!==n.id){
+  body.textContent=n.note;body.scrollTop=0;preview.dataset.id=n.id
+ }
+ preview.hidden=false;
+ const safe=floatSpace(),w=Math.min(previewSize?.w||320,safe.right-safe.left);
+ preview.style.width=w+'px';
+ preview.style.height='110px';
+ const h=Math.min(previewSize?.h||Math.min(206,body.scrollHeight+56),safe.bottom-safe.top);
+ const pos=floatPosition(w,Math.max(110,h),area,context.getBoundingClientRect(),[context.getBoundingClientRect(),...(tip.hidden?[]:[tip.getBoundingClientRect()])],true);
+ Object.assign(preview.style,{left:pos.x+'px',top:pos.y+'px',height:pos.height+'px'});
+ if(overlap(preview.getBoundingClientRect(),area)||overlap(preview.getBoundingClientRect(),context.getBoundingClientRect()))preview.hidden=true
+}
+// A dedicated corner grip works with touch, pen and mouse, including on a dialog.
+function enableGrip(panel,grip){
+ grip.onpointerdown=e=>{
+  if(e.button!==0)return;
+  e.preventDefault();e.stopPropagation();
+  const r=panel.getBoundingClientRect(),isDialog=panel===modal;
+  const start=pt(e.clientX,e.clientY);
+  const initial={w:r.width,h:r.height};
+  grip.setPointerCapture(e.pointerId);
+  const resize=ev=>{
+   const dx=ev.clientX-start.x,dy=ev.clientY-start.y;
+   const w=clamp(initial.w+dx,Math.min(248,innerWidth-16),innerWidth-16);
+   const h=clamp(initial.h+dy,isDialog?Math.min(248,innerHeight-16):110,innerHeight-16);
+   const x=clamp(r.left,8,innerWidth-w-8),y=clamp(r.top,8,innerHeight-h-8);
+   if(isDialog){
+    dialogSize={w,h};panel.classList.remove('maximized');panel.classList.add('sized');
+    const expand=panel.querySelector('.maximize');expand.title='Expand window';expand.setAttribute('aria-label',expand.title)
+   }
+   else previewSize={w,h};
+   Object.assign(panel.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'})
+  };
+  grip.onpointermove=resize;
+  grip.onlostpointercapture=()=>{grip.onpointermove=null}
+ }
+}
+enableGrip(preview,$('#previewGrip'));
+function noteWindow(){
+ modal.classList.add('noteWindow');
+ if(dialogSize)Object.assign(modal.style,{width:dialogSize.w+'px',height:dialogSize.h+'px'});
+ const heading=modal.querySelector('.heading');
+ heading.insertAdjacentHTML('beforeend','<button class="maximize" type="button" aria-label="Expand window" title="Expand window">'+icon('fit')+'</button>');
+ const expand=heading.querySelector('.maximize');
+ expand.onclick=()=>{
+  const full=modal.classList.toggle('maximized');
+  expand.title=full?'Restore size':'Expand window';expand.setAttribute('aria-label',expand.title)
+ };
+ modal.insertAdjacentHTML('beforeend','<span class="grip" title="Drag to resize"></span>');
+ enableGrip(modal,modal.querySelector('.grip'))
+}
+function readNote(n){
+ const loose=boxObject(n);
+ const title=loose?(n.type==='sticky'?'Sticky note':'Text box'):'Branch note';
+ const text=loose?n.label:n.note;
+ showDialog(title,`${loose?'':'<strong class="noteTopic">'+esc(n.label)+'</strong>'}
+  <article class="readerBody" tabindex="0">${esc(text)}</article>
+  <div class="actions"><button type="button" data-act="cancel" class="outline">Close</button>
+  <button type="button" class="primary" id="readerEdit">${icon('pen')} Edit</button></div>`);
+ noteWindow();
+ $('#readerEdit').onclick=()=>noteDialog(n,loose);
+ modal.querySelector('article').focus({preventScroll:true})
+}
+function noteDialog(n,loose=false,before=null,draft=null){
+ const old=before||snapshot(),isText=n.type==='text';
+ const value=draft??(loose?n.label:n.note)??'';
+ const name=loose?(isText?'Text box':'Sticky note'):'Branch note';
+ const hint=loose?'Drag the box edges to reflow text. The reader shows the full passage.':'Branch notes stay in the editable map and reading outline.';
+ showDialog(name,`${loose?'':'<strong class="noteTopic">'+esc(n.label)+'</strong>'}
+ <textarea aria-label="Note" name="note" autofocus placeholder="${loose?'Write or paste text…':'Add a quotation, page number, or your own reflection…'}"></textarea>
+ <p class="small">${hint}</p>`,loose?(isText?'Save text':before?'Place note':'Save note'):'Save note',v=>{
+  const content=v.note.trim().normalize('NFC');
+  if(loose&&!content){modal.querySelector('textarea').focus();return false}
+  if(loose){n.label=content;keepInside(n)}else n.note=content;
   record(old)
  },()=>{
-  if(before){restore(old);selected=null;render();controls()}
- })
+  if(draft!==null){
+   edit={id:n.id,before:old,isNew:!JSON.parse(old).items.some(i=>i.id===n.id)};
+   label.value=draft;editor.hidden=false;fitEditor();label.focus({preventScroll:true})
+  }else if(before){restore(old);selected=null;render();controls()}
+ });
+ noteWindow();
+ const field=modal.querySelector('textarea');field.value=value;
+ field.setSelectionRange(0,0);field.scrollTop=0;
+ field.onkeydown=e=>{
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!e.isComposing){e.preventDefault();$('#modalForm').requestSubmit()}
+ }
 }
 function helpDialog(){
- const rows=[['Edit an idea','Double-click / F2'],['Bold, italic, underline','Ctrl / ⌘ + B, I, U'],['Lasso select','L, then draw a loop'],['Add a child branch','Tab'],['Add a sibling branch','Enter'],['Finish typing and add a sibling','Shift + Enter'],['Move a branch with its children','Drag'],['Move only one idea','Alt + drag'],['Move the page','Space + drag'],['Zoom and fit page','Scroll / 0'],['Rotate right or left','R / Shift + R'],['Undo and redo','Ctrl + Z / Ctrl + Shift + Z'],['Go back to Select','Esc']];
+ const rows=[['Edit an idea','Double-click / F2'],['Bold, italic, underline','Ctrl / ⌘ + B, I, U'],['Lasso select','L, then draw a loop'],['Add a child branch','Tab'],['Add a sibling branch','Enter'],['New line while editing','Enter'],['Save text','Ctrl / ⌘ + Enter'],['Finish and add a sibling','Shift + Tab'],['Move a branch with its children','Drag'],['Move only one idea','Alt + drag'],['Move the page','Space + drag'],['Zoom and fit page','Scroll / 0'],['Rotate right or left','R / Shift + R'],['Undo and redo','Ctrl + Z / Ctrl + Shift + Z'],['Go back to Select','Esc']];
  showDialog('Using Mindleaf',`<p>Start a new map with a chapter title or question. Type a phrase or a full sentence. Drag the branch outward to give the words more room. Select a label and tap <b>+</b> to add its next idea.</p>
- <p>Use <b>Aa</b> to format a label or open more options. Choose <b>Lasso select</b> and circle the labels or drawings you want. Drag any selected element to move them together. Tap blank paper to clear the selection.</p>
+ <p>Press <b>Enter</b> inside a label for a new line. Choose <b>✓</b> or press <b>Ctrl / ⌘ + Enter</b> to finish. Use <b>Aa</b> to format text, including connection labels.</p>
+ <p>Select a sticky note or text box and drag its handles to resize it. Open the book on its edge for the full text. Drag the bottom corner of a note window to resize it.</p>
+ <p>Choose <b>Duplicate</b> to copy a branch and its children or <b>Move under</b> to move them. Then click the new parent.</p>
+ <p> Choose <b>Lasso select</b> and circle the labels or drawings you want. Drag any selected element to move them together. Tap blank paper to clear the selection.</p>
  <p>Drag the green + to draw a branch exactly where you want it. Use the dashed line to connect two ideas, then name the connection.</p>
  <p>In <b>Recall</b>, explain what belongs on each empty line, then tap to reveal it. Tap it again to hide the whole branch.</p><hr>
  ${rows.map(([l,k])=>`<div class="helpRow"><span>${l}</span><kbd>${k}</kbd></div>`).join('')}
@@ -2207,10 +2485,10 @@ function formatMenu(el,n){
   <button data-type="underline" title="Underline (Ctrl/⌘ U)" aria-label="Underline">U</button>
  </div>
  <label>Font<select id="faceChoice" aria-label="Font"><option value="">Handwriting</option><option value="serif">Lora · Serif</option><option value="sans">Manrope · Sans</option></select></label>
- ${n.type==='link'?'':'<label for="leading">Line spacing<output id="leadingValue"></output></label><input id="leading" type="range" min="90" max="160" step="1">'}
+ <label for="leading">Line spacing<output id="leadingValue"></output></label><input id="leading" type="range" min="90" max="160" step="1">
  ${tones('textInk','Text color','27332e 1b7959 2765a9 8844ab b92f56 c7551b 876027')}
  ${tones('marker','Highlight','ffe176 ffae81 ff95b3 d3aeff 91cbff 81e5cf c5ec81')}
- ${n.type?'':'<button class="moreOptions" data-act="extra">'+icon('more')+'More options</button>'}
+
  </div>`,297);
  const box=popup.querySelector('.formatBox'),face=box.querySelector('select'),range=box.querySelector('#leading');
  function sync(){
@@ -2244,7 +2522,7 @@ function formatMenu(el,n){
 }
 
 function extraMenu(el,n){
- pop(el,(n.parent?row('reattach','move','Move under…'):'')+
+ pop(el,(n.note?row('readBox','read','Read full note'):'')+
  row('art','sticker',n.art?'Change doodle':'Add doodle')+(n.art?row('noart','eraser','Remove doodle'):'')+
  (kids(n.id).length&&n.parent?row('fold',n.fold?'plus':'fold',n.fold?'Expand':'Collapse'):'')+(n.parent?(nodeStyle(map)?'':row('flipText','move',boxes[n.id]?.textSide===-1?'Text above branch':'Text below branch')+(n.textSide?row('autoText','clean','Auto text position'):'')):'')+
  '<hr>'+row('arrange','clean','Arrange branches')+(n.parent?row('delete','trash','Delete branch','Del'):''))
@@ -2268,7 +2546,7 @@ document.addEventListener('click',e=>{
   mode(a);return
  }
  if(a==='turn'){rotateMenu(el);return}
- if(a==='extra'){extraMenu(context,n);return}
+ if(a==='extra'){extraMenu(el,n);return}
  if(a==='art'){stampsMenu($('#context'),true);return}
  if(a==='export'){
   pop(el,'<h3>This page</h3>'+row('pdf','note',map.square?'Square PDF':'A4 PDF')+row('png','image','PNG image')+row('print','print','Print','Ctrl P')+row('outline','text','Reading outline','TXT')+'<hr><h3>Entire file</h3>'+(book.pages.length>1?row('pdfAll','pages','PDF · All pages',book.pages.length):'')+row('json','download','Editable copy','JSON')+'<hr>'+row('backups','drive','Back up all maps')+row('import','upload','Import / restore'),265);return
@@ -2318,13 +2596,21 @@ document.addEventListener('click',e=>{
   case 'show':case 'next':case 'again':recall(a);break;
   case 'child':if(!edit)add(selected);break;
   case 'sibling':add(selected,true);break;
-  case 'linkFrom':case 'reattach':from=selected;mode(a==='reattach'?'reparent':'connect',true);break;
+  case 'duplicateBranch':case 'linkFrom':case 'reattach':
+   from=selected;mode(({duplicateBranch:'duplicate',linkFrom:'connect',reattach:'reparent'})[a],true);break;
   case 'edit':begin(selected);break;
   case 'undo':undo();break;
   case 'redo':undo(true);break;
   case 'delete':remove(selected);break;
   case 'fold':change(()=>{n.fold=!n.fold});break;
   case 'note':noteDialog(n);break;
+  case 'readBox':readNote(n);break;
+  case 'fitText':change(()=>{delete n.boxH;n.fitAll=true;keepInside(n)});break;
+  case 'expandText':{
+   if(!edit||n.type!=='text')break;
+   const {before}=edit;edit=null;editor.hidden=true;
+   noteDialog(n,true,before,label.value);break
+  }
   case 'highlight':change(()=>{n.mark=!n.mark});break;
   case 'reverse':change(()=>{[n.a,n.b]=[n.b,n.a]});break;
   case 'grow':case 'shrink':change(()=>{
@@ -2332,7 +2618,12 @@ document.addEventListener('click',e=>{
   });break;
   case 'flipText':change(()=>{n.textSide=boxes[n.id]?.textSide===-1?1:-1});break;
   case 'autoText':change(()=>{delete n.textSide});break;
-  case 'bigger':case 'smaller':change(()=>{n.font=clamp((n.font||1)+(a==='bigger'?.15:-.15),.65,1.65)});break;
+  case 'bigger':case 'smaller':change(()=>{
+   const dir=a==='bigger'?1:-1;
+   if(n.type==='link')n.size=clamp((n.size||24)+dir*3,9,90);
+   else if(boxObject(n)){n.size=clamp((n.size||26)+dir*3,9,90);keepInside(n)}
+   else n.font=clamp((n.font||1)+dir*.15,.65,1.65)
+  });break;
   case 'duplicateItem':addItem({...clone(n),x:n.x+25,y:n.y+25});break;
   case 'stamp':stamp=v;mode('sticker');break;
   case 'attach':change(()=>{
@@ -3140,7 +3431,7 @@ let renderingPdf=false;
 async function exportMap(format){
  if(edit)finish();if(review){snack('Exit recall to export your work.');return}
  const full=format==='pdfAll'||format==='json';
- const name=((full?book.title:map.title).replace(/[\\/:*?"<>|]/g,'-').slice(0,80)||'Mindleaf')+(!full&&book.pages.length>1?` - ${book.pages.indexOf(map)+1}`:'');
+ const name=((full?book.title:map.title).replace(/\s+/g,' ').replace(/[\\/:*?"<>|]/g,'-').slice(0,80)||'Mindleaf')+(!full&&book.pages.length>1?` - ${book.pages.indexOf(map)+1}`:'');
  if(format==='print'){printReady();window.print();return}
  if(format==='json'){
   const single=packageMaps([book],book.id,folders.filter(f=>f.id===book.folderId));
@@ -3180,11 +3471,12 @@ function validate(data){
  for(const n of [...m.nodes,...m.items]){
   ok(typeof n.id==='string'&&/^[a-zA-Z0-9_-]{1,60}$/.test(n.id)&&!ids.has(n.id)&&!['__proto__','constructor','prototype'].includes(n.id));ids.add(n.id);
   ok(n.color==null||hasColor(n.color));ok(n.weight==null||num(n.weight,.5,12));
-  for(const key of ['bold','italic','underline'])ok(n[key]==null||typeof n[key]==='boolean');
+  for(const key of ['bold','italic','underline','fitAll'])ok(n[key]==null||typeof n[key]==='boolean');
   ok(n.face==null||['serif','sans'].includes(n.face));
   ok(n.spacing==null||num(n.spacing,.9,1.6));
   ok(n.textInk==null||hasColor(n.textInk));ok(n.marker==null||hasColor(n.marker));
-  ok(n.size==null||num(n.size,5,300));ok(n.label==null||checkText(n.label,sentenceLimit));ok(n.note==null||checkText(n.note,8000));
+  ok(n.size==null||num(n.size,5,300));ok(n.label==null||typeof n.label==='string'&&(boxObject(n)||n.label.length<=sentenceLimit));ok(n.note==null||typeof n.note==='string');
+  for(const key of ['boxW','boxH'])ok(n[key]==null||num(n[key],1,1188));
  }
  const nodes=new Map(m.nodes.map(n=>[n.id,n]));
  for(const n of m.nodes){
@@ -3200,7 +3492,7 @@ function validate(data){
   if(n.type==='pen')ok(Array.isArray(n.points)&&n.points.length>0&&n.points.every(coord));
   else if(n.type==='link')ok(nodes.has(n.a)&&nodes.has(n.b)&&(!n.bend||num(n.bend)));
   else if(n.type==='sticker')ok(coord(n)&&num(n.angle)&&num(n.size,4,300)&&Object.hasOwn(stampNames,n.name));
-  else ok(coord(n)&&checkText(n.label,300));
+  else ok(coord(n)&&typeof n.label==='string');
  }
  m.id=uid();m.updated=Date.now();m.template=pageKind(m);return m
 }
